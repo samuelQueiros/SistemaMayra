@@ -5,6 +5,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 
+import app.services.storage as storage_module
 from app.core.database import Base, get_db
 from app.core.rate_limit import _tentativas_falhas
 from app.main import app
@@ -19,6 +20,12 @@ def limpar_rate_limit_de_login():
     _tentativas_falhas.clear()
     yield
     _tentativas_falhas.clear()
+
+
+@pytest.fixture(autouse=True)
+def storage_fora_do_projeto(tmp_path, monkeypatch):
+    # Salvar e baixar documentos grava arquivos: nunca em backend/storage durante os testes.
+    monkeypatch.setattr(storage_module, "_LOCAL_STORAGE_ROOT", tmp_path / "storage_teste")
 
 
 @pytest.fixture()

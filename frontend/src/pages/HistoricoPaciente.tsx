@@ -218,7 +218,14 @@ export default function HistoricoPaciente() {
                         </>
                       ) : (
                         <>
-                          <td>{nomeDoTemplate(report)}</td>
+                          <td>
+                            {nomeDoTemplate(report)}
+                            {ehProtocoloPadrao(report) && report.documento_desatualizado && (
+                              <div style={{ marginTop: 'var(--s-1)' }}>
+                                <Badge tone="warning" style={{ whiteSpace: 'normal' }}>Gerado por versão anterior: abra e atualize o relatório</Badge>
+                              </div>
+                            )}
+                          </td>
                           <td>
                             {classificacaoResumo(report) === '—' ? (
                               <span className="text-2">—</span>

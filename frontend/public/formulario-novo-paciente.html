@@ -1018,7 +1018,9 @@ function nomeArquivoSeguro(){const nome=valor("nomePaciente").trim()||"Paciente"
 function textoClinicoBaseParaQuadro(){
   return [valor("estudoCaso"),valor("observacoesClinicas"),valor("queixaFamiliar"),valor("queixaEscolarCuidador"),valor("relatorioEscolar"),valor("obsRotinaConvivencia")].join(" ").toLowerCase();
 }
-function regrasInterpretativasTEA(){
+// `marcadas`: diagnósticos marcados (ver diagnosticosMarcados()). Os textos das regras só citam outro
+// diagnóstico quando ele também está marcado.
+function regrasInterpretativasTEA(marcadas=diagnosticosMarcados()){
   return [
     {k:["não responde","nao responde","não atende","nao atende","chamado"],c:"Resposta Inconsistente Ao Chamado",d:"Durante as observações, foram identificados indícios de resposta reduzida ou inconsistente ao chamado verbal, podendo necessitar de repetição, aproximação física, mediação visual ou maior insistência para direcionamento da atenção.",t:"Pode estar associado a alterações na responsividade social, atenção compartilhada, comunicação funcional, processamento auditivo ou regulação atencional.",m:"Critérios A1/A2 do DSM-5-TR, considerando também hipóteses diferenciais quando compatível com a idade e contexto clínico."},
     {k:["contato visual","olho no olho","olhos","olhar"],c:"Contato Visual Reduzido Ou Inconsistente",d:"Observa-se contato visual reduzido, fugaz ou inconsistente durante interações sociais, comandos, brincadeiras ou situações de troca comunicativa.",t:"Pode indicar alteração na comunicação social não verbal e na reciprocidade socioemocional.",m:"Critério A2 do DSM-5-TR – déficits nos comportamentos comunicativos não verbais usados para interação social."},
@@ -1028,20 +1030,21 @@ function regrasInterpretativasTEA(){
     {k:["rigidez","mudança","mudanca","transição","transicao","rotina","frustra","crise","birra","não aceita","nao aceita"],c:"Rigidez Comportamental E Baixa Flexibilidade",d:"Observam-se sinais de resistência a mudanças, dificuldade em lidar com transições, frustrações, alterações de rotina ou imposição de limites, podendo desencadear desorganização comportamental.",t:"Pode estar associado à inflexibilidade cognitiva e comportamental, necessidade de previsibilidade e dificuldade de adaptação.",m:"Critério B2 do DSM-5-TR – insistência nas mesmas coisas, adesão inflexível a rotinas ou padrões ritualizados."},
     {k:["interesse restrito","hiperfoco","só gosta","so gosta","fixação","fixacao","mesmo tema","mesmo brinquedo","preferência intensa","preferencia intensa"],c:"Interesses Restritos Ou Hiperfoco",d:"O conteúdo informado sugere presença de interesses restritos, preferência intensa por temas, objetos ou atividades específicas, com possível dificuldade de ampliar repertório espontaneamente.",t:"Pode indicar padrão restrito e fixo de interesses, com intensidade ou foco atípico.",m:"Critério B3 do DSM-5-TR – interesses fixos e altamente restritos, anormais em intensidade ou foco."},
     {k:["barulho","som","auditivo","textura","sensibilidade","sensorial","cheiro","luz","toque","seletividade","alimentar","alimento","roupa"],c:"Alterações Sensoriais",d:"Foram descritos sinais compatíveis com alteração no processamento sensorial, podendo envolver hipersensibilidade ou hipossensibilidade a sons, texturas, alimentos, toque, luzes, cheiros ou estímulos ambientais.",t:"Pode estar associado à hiper ou hiporreatividade a estímulos sensoriais e particularidades na exploração sensorial do ambiente.",m:"Critério B4 do DSM-5-TR – hiper ou hiporreatividade a estímulos sensoriais ou interesse incomum por aspectos sensoriais do ambiente."},
-    {k:["atenção","atencao","distra","foco","concentração","concentracao","sustentada","comando","instrução","instrucao"],c:"Dificuldade Atencional E De Seguimento De Comandos",d:"Observam-se dificuldades para sustentar atenção, manter foco, seguir comandos ou concluir atividades sem mediação, especialmente diante de demandas mais longas, complexas ou de menor interesse.",t:"Pode estar associado a prejuízos em atenção sustentada, funções executivas, compreensão de comandos ou autorregulação cognitiva.",m:"Pode dialogar com critérios diferenciais de TDAH e/ou alterações cognitivas; no TEA, pode relacionar-se à atenção compartilhada e flexibilidade cognitiva."},
+    {k:["atenção","atencao","distra","foco","concentração","concentracao","sustentada","comando","instrução","instrucao"],c:"Dificuldade Atencional E De Seguimento De Comandos",d:"Observam-se dificuldades para sustentar atenção, manter foco, seguir comandos ou concluir atividades sem mediação, especialmente diante de demandas mais longas, complexas ou de menor interesse.",t:"Pode estar associado a prejuízos em atenção sustentada, funções executivas, compreensão de comandos ou autorregulação cognitiva.",m:"Pode dialogar com "+(marcadas.has("TDAH")?"critérios diferenciais de TDAH":"hipóteses diferenciais atencionais")+" e/ou alterações cognitivas; no TEA, pode relacionar-se à atenção compartilhada e flexibilidade cognitiva."},
     {k:["agress","bate","morde","chuta","joga","empurra","machuca","autoagress","automutil"],c:"Comportamentos Agressivos Ou De Desregulação",d:"O estudo de caso aponta episódios de agressividade, autoagressividade ou desregulação comportamental, especialmente diante de frustração, contrariedade, sobrecarga sensorial ou dificuldade de comunicação.",t:"Pode estar associado a dificuldades de regulação emocional, comunicação funcional, flexibilidade cognitiva e manejo de frustrações.",m:"Não corresponde isoladamente a critério diagnóstico de TEA, mas pode aparecer associado aos critérios A e B quando há prejuízo comunicativo, rigidez, sobrecarga sensorial ou baixa autorregulação."},
     {k:["brincadeira simbólica","brincadeira simbolica","faz de conta","imaginação","imaginacao","brinca de forma repetitiva","funcionalidade do brinquedo"],c:"Alterações Na Brincadeira Simbólica",d:"Foram observadas dificuldades no uso funcional, simbólico ou compartilhado da brincadeira, podendo haver exploração repetitiva, pouca variação ou necessidade de mediação para ampliar repertório lúdico.",t:"Pode indicar prejuízos na imaginação social, compartilhamento de interesses e flexibilidade no brincar.",m:"Critérios A3 e B3 do DSM-5-TR, conforme a qualidade da brincadeira, repertório social e padrões restritos observados."},
     {k:["autonomia","dependente","não realiza sozinho","nao realiza sozinho","precisa de ajuda","mediação","mediacao","higiene","alimentação","alimentacao"],c:"Baixa Autonomia Funcional",d:"O relato sugere necessidade de mediação frequente para execução de tarefas, autocuidados, organização da rotina ou participação funcional em atividades esperadas para a faixa etária.",t:"Pode estar associado a dificuldades adaptativas, executivas, cognitivas, socioemocionais ou de comunicação funcional.",m:"Pode compor análise funcional do desenvolvimento adaptativo, sem configurar isoladamente critério específico do DSM-5-TR."}
   ];
 }
-function regrasInterpretativasOutrosTranstornos(){
+function regrasInterpretativasOutrosTranstornos(marcadas=diagnosticosMarcados()){
+  const seMarcado=chave=>marcadas.has(chave)?", "+chave:"";
   return [
     {k:["desatenção","desatencao","distração","distracao","não termina","nao termina","não conclui","nao conclui","esquece","perde objetos","atenção sustentada","atencao sustentada"],c:"Indicadores De Desatenção",d:"Foram identificados sinais de dificuldade para sustentar atenção, concluir tarefas, organizar respostas, manter foco e seguir instruções até o fim, especialmente em atividades dirigidas ou de maior demanda cognitiva.",t:"Pode estar associado a TDAH, fragilidades executivas, dificuldades de aprendizagem, ansiedade ou baixa compreensão da tarefa, devendo ser analisado conforme idade, frequência, intensidade e prejuízo funcional.",m:"DSM-5-TR – critérios de desatenção para TDAH, quando houver persistência em mais de um contexto e prejuízo funcional significativo."},
     {k:["hiperatividade","inquiet","não para","nao para","levanta","corre","impulsiv","interrompe","esperar a vez","fala demais"],c:"Indicadores De Hiperatividade/Impulsividade",d:"Observam-se sinais de inquietação, impulsividade, dificuldade de esperar, interrupções frequentes ou necessidade constante de movimento, conforme relatos e observações registradas.",t:"Pode estar associado a TDAH, desregulação emocional, ansiedade, busca sensorial ou baixa tolerância à espera, exigindo análise integrada aos protocolos e ao contexto.",m:"DSM-5-TR – critérios de hiperatividade/impulsividade para TDAH, considerando idade, contexto, frequência e prejuízo funcional."},
     {k:["leitura","escrita","alfabetização","alfabetizacao","troca letras","sílabas","silabas","ditado","cópia","copia","matemática","matematica","números","numeros","dificuldade escolar"],c:"Indicadores De Dificuldades De Aprendizagem",d:"Há registros de dificuldades acadêmicas envolvendo leitura, escrita, consciência fonológica, matemática, cópia, interpretação, organização do pensamento ou aquisição de habilidades escolares esperadas para o ano escolar.",t:"Pode estar associado a Transtorno Específico Da Aprendizagem, atraso pedagógico, prejuízos atencionais, linguagem, funções executivas ou lacunas de escolarização.",m:"DSM-5-TR – Transtorno Específico Da Aprendizagem, quando as dificuldades forem persistentes, mensuráveis e impactarem significativamente o desempenho acadêmico."},
     {k:["raciocínio","raciocinio","abstração","abstracao","generalização","generalizacao","compreensão abaixo","compreensao abaixo","atraso global","idade cognitiva","portage","autocuidado","adaptativo"],c:"Indicadores De Fragilidade Cognitiva/Adaptativa",d:"O estudo de caso apresenta sinais de dificuldade em raciocínio, abstração, generalização, autonomia funcional, compreensão de demandas ou desempenho adaptativo abaixo do esperado para a faixa etária.",t:"Pode indicar necessidade de investigação de Deficiência Intelectual/Transtorno Do Desenvolvimento Intelectual, atraso global do desenvolvimento ou prejuízos cognitivos específicos.",m:"DSM-5-TR – investigação de DI requer avaliação do funcionamento intelectual e adaptativo por profissional habilitado, não sendo definida apenas por observação clínica isolada."},
-    {k:["processamento auditivo","tpac","auditivo","não entende comandos","nao entende comandos","repete comandos","precisa repetir","barulho","ruído","ruido","figura fundo","memória auditiva","memoria auditiva"],c:"Indicadores De Processamento Auditivo",d:"Foram observadas ou relatadas dificuldades para compreender comandos orais, manter atenção auditiva, lidar com ruídos, processar informações verbais sequenciais ou responder adequadamente a estímulos auditivos.",t:"Pode estar associado a TPAC, desatenção, alteração de linguagem, TEA ou dificuldade de compreensão verbal, exigindo avaliação específica quando a idade e o contexto forem compatíveis.",m:"Investigação de TPAC deve ser realizada por profissional habilitado, com avaliação específica do processamento auditivo central e análise diferencial com atenção, linguagem e desenvolvimento."},
-    {k:["opositor","desafiador","tod","teimos","não obedece","nao obedece","provoca","irrita","vingativo","rancoroso","raiva","discute"],c:"Indicadores De Comportamento Opositor/Desafiador",d:"O relato aponta comportamentos de oposição, resistência a comandos, irritabilidade, desafio a regras, discussões frequentes ou baixa tolerância à frustração.",t:"Pode estar associado a TOD, desregulação emocional, dificuldades parentais, ansiedade, TDAH, TEA ou dificuldade de comunicação funcional, devendo ser interpretado de forma contextual.",m:"DSM-5-TR – Transtorno Opositor Desafiador, quando o padrão é persistente, frequente e gera prejuízo relacional, familiar, escolar ou social."}
+    {k:["processamento auditivo","tpac","auditivo","não entende comandos","nao entende comandos","repete comandos","precisa repetir","barulho","ruído","ruido","figura fundo","memória auditiva","memoria auditiva"],c:"Indicadores De Processamento Auditivo",d:"Foram observadas ou relatadas dificuldades para compreender comandos orais, manter atenção auditiva, lidar com ruídos, processar informações verbais sequenciais ou responder adequadamente a estímulos auditivos.",t:"Pode estar associado a TPAC, desatenção, alteração de linguagem"+seMarcado("TEA")+" ou dificuldade de compreensão verbal, exigindo avaliação específica quando a idade e o contexto forem compatíveis.",m:"Investigação de TPAC deve ser realizada por profissional habilitado, com avaliação específica do processamento auditivo central e análise diferencial com atenção, linguagem e desenvolvimento."},
+    {k:["opositor","desafiador","tod","teimos","não obedece","nao obedece","provoca","irrita","vingativo","rancoroso","raiva","discute"],c:"Indicadores De Comportamento Opositor/Desafiador",d:"O relato aponta comportamentos de oposição, resistência a comandos, irritabilidade, desafio a regras, discussões frequentes ou baixa tolerância à frustração.",t:"Pode estar associado a TOD, desregulação emocional, dificuldades parentais, ansiedade"+seMarcado("TDAH")+seMarcado("TEA")+" ou dificuldade de comunicação funcional, devendo ser interpretado de forma contextual.",m:"DSM-5-TR – Transtorno Opositor Desafiador, quando o padrão é persistente, frequente e gera prejuízo relacional, familiar, escolar ou social."}
   ];
 }
 /* Quadros de comportamento: um por hipótese, mesmo padrão de colunas. Cada
@@ -1125,6 +1128,14 @@ function restaurarQuadroDoModelo(chave){
   const bloco=blocoDoQuadro(chave);if(!bloco)return;
   if(!confirm("Substituir as linhas deste quadro pelas linhas do modelo?"))return;
   renderizarQuadroHipotese(chave,bloco.dataset.rotulo,bancoDoQuadro(chave));salvarDadosNoNavegador(false);
+}
+// Célula de quadro com o texto de uma regra (não editada) acompanha as hipóteses marcadas: sem isso, um
+// quadro salvo continuaria citando um diagnóstico que foi desmarcado (ou que nunca esteve marcado).
+function atualizadorDeCitacoesDoQuadro(){
+  const textos=m=>regrasInterpretativasTEA(m).concat(regrasInterpretativasOutrosTranstornos(m)).flatMap(r=>[r.t,r.m]);
+  const atual=textos(diagnosticosMarcados());
+  const variantes=[[],["TEA"],["TDAH"],["TEA","TDAH"]].map(m=>textos(new Set(m)));
+  return celula=>{const v=variantes.find(lista=>lista.includes(celula));return v?atual[v.indexOf(celula)]:celula;};
 }
 // Linhas das regras interpretativas que aparecem no texto clínico, por hipótese.
 function gerarQuadroPeloEstudoCaso(){
@@ -1378,6 +1389,11 @@ async function gerarRelatorio(){
   const divergencias=divergenciasFuncoesExecutivas();
   if(divergencias.length){
     notificar("Possível divergência entre gráfico e texto em Funções Executivas — revise antes de enviar: "+divergencias.join("; ")+".","aviso",{duracao:0});
+  }
+  const citacoes=diagnosticosNaoMarcadosNosCampos();
+  if(citacoes.length){
+    const nomes=chaves=>chaves.map(c=>rotuloDaHipotese(c,c)).join(", ");
+    notificar("Há texto citando diagnóstico que não está marcado nas hipóteses — revise antes de enviar: "+citacoes.map(c=>c.rotulo+" ("+nomes(c.diagnosticos)+")").join("; ")+".","aviso",{duracao:0});
   }
   mostrarPreviaDoLaudo(html);
   const rel=document.getElementById("relatorio");
@@ -1731,7 +1747,7 @@ const ESCALAS_METODOLOGIA = [
     svg:'<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>'},
   {id:"PORTAGE", label:"Portage",  marcador:"**Escala Portage - O Inventário Portage Operacionalizado (IPO)**",
     svg:'<path d="M4 20V14h4v6M11 20V10h4v10M18 20V6h4v14"/>'},
-  {id:"TOD",     label:"TOD",      marcador:"**Protocolo TOD** - **O Transtorno Opositor Desafiador (TOD)**",
+  {id:"TOD",     label:"TOD",      marcador:"**Protocolo TOD**",
     svg:'<path d="M12 3 2 20h20L12 3Z"/><path d="M12 10v4"/><path d="M12 17h.01"/>'},
   {id:"MCHAT",   label:"M-CHAT",   marcador:"**O M-CHAT (Modified Checklist for Autism in Toddlers)**",
     svg:'<circle cx="10" cy="10" r="7"/><path d="m20 20-4.35-4.35"/>'}
@@ -1763,6 +1779,59 @@ function nomeDaHipotesePrincipal(){
   return h?nomeDaHipoteseNoRelatorio(h):"a hipótese diagnóstica investigada";
 }
 
+/* ---------------------------------------------------------------- diagnósticos citados × marcados
+   Regra da cliente: o relatório só fala das hipóteses marcadas. */
+
+// Como cada diagnóstico é citado num texto (sigla ou nome). É mais estrito que HIPOTESES_QUADRO:
+// "linguagem" ou "processamento auditivo" soltos descrevem uma habilidade, não um diagnóstico.
+const DIAGNOSTICOS_CITAVEIS=[
+  ["TEA",  [/\bTEA\b/, /aut[ií]s|transtorno do espectro|espectro autista|asperger/i]],
+  ["TDAH", [/\bTDAH?\b/, /d[ée]ficit de aten[çc][ãa]o/i]],
+  ["TOD",  [/\bTOD\b/, /transtorno (de )?oposi|opositor[ \/-]+desafiador|desafiador[ -]+opositor|opositivo[ -]+desafiador/i]],
+  ["TPAC", [/\b[TD]PAC\b/, /(transtorno|dist[úu]rbio) d[oe] processamento auditivo/i]],
+  ["DI",   [/defici[êe]ncia intelectual|transtorno do desenvolvimento intelectual/i]],
+  ["TA",   [/dislexia|discalculia|disgrafia|transtorno (espec[ií]fico )?d[ae] aprendizagem/i]],
+  ["LING", [/transtorno (espec[ií]fico )?d[ae] linguagem|transtorno dos sons da fala/i]]
+];
+// Nome de instrumento não é citação de diagnóstico.
+const NOMES_DE_INSTRUMENTOS=/Childhood Autism Rating Scale|Modified Checklist for Autism in Toddlers|Protocolo TOD(\*\*)?( — Transtorno Opositor Desafiador)?|SNAP IV, TOD e PORTAGE/gi;
+function diagnosticosCitados(texto){
+  const limpo=String(texto||"").replace(NOMES_DE_INSTRUMENTOS,"").replace(/sem defici[êe]ncia intelectual/gi,""); // "TEA sem DI" não cita DI
+  return DIAGNOSTICOS_CITAVEIS.filter(([,padroes])=>padroes.some(p=>p.test(limpo))).map(([chave])=>chave);
+}
+// Chaves de todas as hipóteses que vão para o relatório (marcadas ou do texto livre).
+function diagnosticosMarcados(){
+  const marcados=new Set();
+  hipotesesParaRelatorio().forEach(h=>{
+    marcados.add(chaveDaHipotese(h));
+    diagnosticosCitados(h).forEach(c=>marcados.add(c));
+  });
+  return marcados;
+}
+// Campos narrativos editáveis que entram no documento. Anamnese, histórico e encaminhamentos ficam de
+// fora: ali um diagnóstico não marcado é informação legítima (laudo na família, avaliação pedida).
+const CAMPOS_NARRATIVOS=[
+  ["metodologia","Metodologia"],["parecerContexto","Contexto Inicial"],["aspectosComportamentais","Aspectos Comportamentais"],
+  ["textoAtendimentos","Observações Dos Atendimentos"],["textoPosEscalas","Após As Escalas ATA/CARS"],
+  ["textoHabilidades","Após Os Gráficos De Habilidades"],["textoPortage","Após O Gráfico Do Portage"],
+  ["textoIntervencoes","Intervenções Sugeridas"],["textoSNAP","Após Os Gráficos Do SNAP-IV"],["textoSintese","Síntese Clínica"],
+  ["textoCorroboracao","Corroboração SNAP-IV"],["textoConclusaoTEA","Conclusão Sobre A Hipótese Principal"]
+];
+// Campos que citam diagnóstico não marcado: [{id, rotulo, diagnosticos:[chaves]}].
+function diagnosticosNaoMarcadosNosCampos(){
+  const campos=CAMPOS_NARRATIVOS.filter(([id])=>id!=="textoPortage"||metodoIncluido("portage"))
+    .map(([id,rotulo])=>[id,rotulo,id==="metodologia"?metodologiaDoRelatorio():valor(id)]);
+  if(temHipoteseTDAH())TOPICOS_LAUDO.forEach(([id,rotulo])=>campos.push([id,"Análise Por Área – "+rotulo,valor(id)]));
+  FE_LAUDO.forEach((f,i)=>campos.push(["fe_manif_"+i,"Funções Executivas – "+f.nome,valor("fe_manif_"+i)]));
+  (habilidadesPorAno[valor("anoEscolar")]||[]).forEach((h,i)=>{if(valor("hab_status_"+i))campos.push(["hab_obs_"+i,"Habilidades Acadêmicas – "+h[0],valor("hab_obs_"+i)]);});
+  const atualizar=atualizadorDeCitacoesDoQuadro();
+  hipotesesDoQuadro().forEach(h=>linhasDoQuadro(h.chave).forEach((linha,i)=>
+    campos.push([idCelulaQuadro(h.chave,i,"comp"),"Quadro – Relação Com "+h.rotulo+", linha "+(i+1),linha.map(atualizar).join("\n")])));
+  const marcados=diagnosticosMarcados();
+  return campos.map(([id,rotulo,texto])=>({id,rotulo,diagnosticos:diagnosticosCitados(texto).filter(c=>!marcados.has(c))}))
+    .filter(c=>c.diagnosticos.length);
+}
+
 // Conclusão do relatório (após o gráfico de domínios). Mesma estrutura para
 // qualquer hipótese; só muda o diagnóstico citado e o que é descrito como padrão.
 function textoDeConclusao(g,perfil){
@@ -1782,22 +1851,37 @@ function textoDeConclusao(g,perfil){
   ].join("\n");
 }
 
-function textosPadraoLaudo(g,chaveHipotese){
+// `chaveHipotese` é a hipótese principal; `marcados` são todos os diagnósticos marcados. Um texto só cita
+// um diagnóstico que está em `marcados`.
+function textosPadraoLaudo(g,chaveHipotese,marcados=new Set([chaveHipotese])){
   const t = {};
+  const tea=marcados.has("TEA"), tdah=marcados.has("TDAH"), tod=marcados.has("TOD"), tpac=marcados.has("TPAC");
   const ehTEA=chaveHipotese==="TEA";
   const perfil=perfilDeTextoDaHipotese(chaveHipotese);
+  const partindo="Partindo de uma hipótese diagnóstica de **"+{TEA:"TEA - Transtorno do Espectro Autista",TDAH:"TDAH - Transtorno do Déficit de Atenção com Hiperatividade",OUTRA:"{HIPOTESE}"}[perfil]+"** a ==Análise dos Comportamentos== foi realizada com as expectativas na queixa apresentada. Entretanto, outras características cognitivas foram observadas durante o processo. Essas foram realizadas com a utilização de recursos lúdicos e gráficos com ênfase nas observações ao desenvolvimento das Funções Executivas e Cognitivas **(Planejamento, Monitoramento, Controle inibitório, Atenção Seletiva, Memória de Trabalho, Flexibilidade Cognitiva e comportamental).**";
   const paragrafosMetodologia = {
+    partindo,
     intro: "**METODOLOGIA E PROTOCOLOS UTILIZADOS**: Realizada análise dos comportamentos quanto ao desenvolvimento sócio comunicativo e cognitivo, baseado no **DSM - V**, registrado a partir de observações clínicas e escalas de avaliação **(ATA, CARS, SNAP IV, TOD e PORTAGE),** a depender da necessidade do processo da avaliação e da suspeita apresentada.",
-    CARS: "**Escala CARS** - **(Childhood Autism Rating Scale)**, em português escala de pontuação para Autismo na infância, é um questionário frequentemente utilizado por profissionais da área da saúde para averiguar a possibilidade da presença de Autismo em crianças e adolescentes **(2 anos de idade e adolescentes até 17 anos e 11 meses)** e é considerada uma ferramenta pré-diagnóstica bastante confiável. Dentre todas as escalas de avaliação do Autismo, a **CARS** é a de maior validação e preferência.",
-    ATA: "**Escala ATA** - Escala de avaliação de Traços Autísticos **(ATA)** validade e confiabilidade de uma escala para a detecção de condutas autísticas Francisco B. Assumpção Jr., Evelyn Kuczynski, Marcia Rego Gabriel, Cristiane Castanho Rocca. Sua aplicação é indicada em **crianças a partir de 2 anos de idade** (Assumpção et al., 2008). O estudo de validade e confiabilidade da **ATA** foi realizado em amostra brasileira com idades entre **2 e 18 anos.**",
-    SNAPIV: "Escala **SNAP-IV** é composta pela descrição de 18 sintomas do **TDAH** e entre os sintomas de desatenção **(9 primeiros itens)** e hiperatividade/impulsividade **(itens 10 ao 18)**, os quais devem ser pontuados por pais e/ou professores, em uma escala de quatro níveis de gravidade. Existem chances de "+g.o+" paciente ser portador"+g.r+" de **TDAH** caso seja identificado pelo menos **6** em cada uma das partes “bastante” e/ou “demais”.",
+    CARS: tea
+      ? "**Escala CARS** - **(Childhood Autism Rating Scale)**, em português escala de pontuação para Autismo na infância, é um questionário frequentemente utilizado por profissionais da área da saúde para averiguar a possibilidade da presença de Autismo em crianças e adolescentes **(2 anos de idade e adolescentes até 17 anos e 11 meses)** e é considerada uma ferramenta pré-diagnóstica bastante confiável. Dentre todas as escalas de avaliação do Autismo, a **CARS** é a de maior validação e preferência."
+      : "**Escala CARS** - **(Childhood Autism Rating Scale)** é um questionário frequentemente utilizado por profissionais da área da saúde para observar o comportamento de crianças e adolescentes **(2 anos de idade e adolescentes até 17 anos e 11 meses)** e é considerada uma ferramenta pré-diagnóstica bastante confiável.",
+    ATA: tea
+      ? "**Escala ATA** - Escala de avaliação de Traços Autísticos **(ATA)** validade e confiabilidade de uma escala para a detecção de condutas autísticas Francisco B. Assumpção Jr., Evelyn Kuczynski, Marcia Rego Gabriel, Cristiane Castanho Rocca. Sua aplicação é indicada em **crianças a partir de 2 anos de idade** (Assumpção et al., 2008). O estudo de validade e confiabilidade da **ATA** foi realizado em amostra brasileira com idades entre **2 e 18 anos.**"
+      : "**Escala ATA** - escala de observação de comportamentos. Sua aplicação é indicada em **crianças a partir de 2 anos de idade** (Assumpção et al., 2008). O estudo de validade e confiabilidade da **ATA** foi realizado em amostra brasileira com idades entre **2 e 18 anos.**",
+    SNAPIV: tdah
+      ? "Escala **SNAP-IV** é composta pela descrição de 18 sintomas do **TDAH** e entre os sintomas de desatenção **(9 primeiros itens)** e hiperatividade/impulsividade **(itens 10 ao 18)**, os quais devem ser pontuados por pais e/ou professores, em uma escala de quatro níveis de gravidade. Existem chances de "+g.o+" paciente ser portador"+g.r+" de **TDAH** caso seja identificado pelo menos **6** em cada uma das partes “bastante” e/ou “demais”."
+      : "Escala **SNAP-IV** é composta pela descrição de 18 comportamentos e entre os de desatenção **(9 primeiros itens)** e hiperatividade/impulsividade **(itens 10 ao 18)**, os quais devem ser pontuados por pais e/ou professores, em uma escala de quatro níveis de gravidade. Considera-se que há sintomas quando identificados pelo menos **6** em cada uma das partes “bastante” e/ou “demais”.",
     PORTAGE: "**Escala Portage - O Inventário Portage Operacionalizado (IPO)** é um guia de descrição e levantamento de comportamentos que abrange as áreas de Socialização, Linguagem, Autocuidados, Cognição e desenvolvimento Motor **de crianças de 0 a 6 anos**. O Inventário consiste em uma listagem de 580 habilidades de crianças de 0 a 6 anos ou desenvolvimento compatível com essa faixa etária.",
-    TOD: "**Protocolo TOD** - **O Transtorno Opositor Desafiador (TOD)** é um distúrbio que ocorre na infância e adolescência e provoca sintomas como comportamento desafiador e impulsivo, dificuldade de lidar com frustrações, teimosia, entre outros. Ele geralmente **surge antes dos 8 anos de idade**, mas também pode ser diagnosticado em crianças mais velhas ou adolescentes.",
-    MCHAT: "**O M-CHAT (Modified Checklist for Autism in Toddlers)** é um questionário que pode ser aplicado em crianças entre **16 e 30 meses de idade**. O objetivo é identificar sinais precoces de autismo, como alterações no desenvolvimento social, comunicativo e motor.",
+    TOD: tod
+      ? "**Protocolo TOD** - **O Transtorno Opositor Desafiador (TOD)** é um distúrbio que ocorre na infância e adolescência e provoca sintomas como comportamento desafiador e impulsivo, dificuldade de lidar com frustrações, teimosia, entre outros. Ele geralmente **surge antes dos 8 anos de idade**, mas também pode ser diagnosticado em crianças mais velhas ou adolescentes."
+      : "**Protocolo TOD** - lista de comportamentos, como teimosia, resistência às ordens, raiva frequente e dificuldade de manter amizades, registrados como presentes ou ausentes.",
+    MCHAT: tea
+      ? "**O M-CHAT (Modified Checklist for Autism in Toddlers)** é um questionário que pode ser aplicado em crianças entre **16 e 30 meses de idade**. O objetivo é identificar sinais precoces de autismo, como alterações no desenvolvimento social, comunicativo e motor."
+      : "**O M-CHAT (Modified Checklist for Autism in Toddlers)** é um questionário que pode ser aplicado em crianças entre **16 e 30 meses de idade**. O objetivo é identificar sinais precoces de alterações no desenvolvimento social, comunicativo e motor.",
     fechamento: [
       "A avaliação em questão é de natureza predominantemente qualitativa, não se baseia apenas em dados numéricos ou testes padronizados, mas em uma análise aprofundada do comportamento, desenvolvimento e contexto "+g.do+" paciente. Foi conduzida a partir de diversas observações diretas e indiretas, além de um estudo detalhado do caso, considerando informações fornecidas pela família, escola e demais envolvidos na rotina da criança. Ressaltamos que os protocolos utilizados são abertos e acessíveis a profissionais da área, e, além disso, foi aplicada uma metodologia própria desenvolvida pela equipe responsável, visando ampliar a compreensão do perfil individual "+g.do+" paciente.",
       "Objetivando a socialização das informações, segue abaixo resultado de ==Avaliação Neuropsicopedagógica== e ==Análise dos Comportamentos== "+g.do+" paciente supracitad"+g.e+" encaminhad"+g.e+" por médico e a partir das observações dos comportamentos e não evolução do seu processo de ensino aprendizagem formal/ informal.",
-      "Partindo de uma hipótese diagnóstica de **"+{TEA:"TEA - Transtorno do Espectro Autista",TDAH:"TDAH - Transtorno do Déficit de Atenção com Hiperatividade",OUTRA:"{HIPOTESE}"}[perfil]+"** a ==Análise dos Comportamentos== foi realizada com as expectativas na queixa apresentada. Entretanto, outras características cognitivas foram observadas durante o processo. Essas foram realizadas com a utilização de recursos lúdicos e gráficos com ênfase nas observações ao desenvolvimento das Funções Executivas e Cognitivas **(Planejamento, Monitoramento, Controle inibitório, Atenção Seletiva, Memória de Trabalho, Flexibilidade Cognitiva e comportamental).**",
+      partindo,
       "Durante o período de trinta dias foram planejados encontros semanais de (1) uma vez por semana com duração de 45 minutos, os seguintes recursos avaliativos:",
       "✔ Sessões lúdicas **(Dinâmicas e Brincadeiras Simbólicas);**",
       "✔ Provas para sondagem das Funções Executivas/Cognitivas",
@@ -1826,7 +1910,7 @@ function textosPadraoLaudo(g,chaveHipotese){
     ? "As dificuldades "+g.do+" paciente podem estar relacionadas ao fato de ser laudad"+g.e+" com **TEA** e por estar em fase de adaptação a novas rotinas, regras escolares e sociais constantemente, "+g.o+" paciente está em processo de estímulo e desenvolvimento de habilidades necessárias para o ambiente escolar, como comunicação, flexibilidade e interação social desde sempre."
     : perfil==="OUTRA"
     ? "As dificuldades "+g.do+" paciente podem estar relacionadas ao fato de ser laudad"+g.e+" com **{HIPOTESE}** e por estar em fase de adaptação a novas rotinas, regras escolares e sociais constantemente, "+g.o+" paciente está em processo de estímulo e desenvolvimento de habilidades necessárias para o ambiente escolar, como atenção, comunicação, flexibilidade e interação social desde sempre."
-    : "As dificuldades "+g.do+" paciente podem estar relacionadas ao fato de ser laudad"+g.e+" com **TDAH e TOD** e por estar em fase de adaptação a novas rotinas, regras escolares e sociais constantemente, "+g.o+" paciente está em processo de estímulo e desenvolvimento de habilidades necessárias para o ambiente escolar, como atenção, disciplina e interação social desde sempre.";
+    : "As dificuldades "+g.do+" paciente podem estar relacionadas ao fato de ser laudad"+g.e+" com **TDAH"+(tod?" e TOD":"")+"** e por estar em fase de adaptação a novas rotinas, regras escolares e sociais constantemente, "+g.o+" paciente está em processo de estímulo e desenvolvimento de habilidades necessárias para o ambiente escolar, como atenção, disciplina e interação social desde sempre.";
   t.aspectosComportamentais = perfil==="OUTRA" ? [
     "As informações a seguir foram obtidas a partir de um estudo de caso detalhado "+g.do+" paciente, reunindo dados provenientes de observações diretas e indiretas, relatos familiares, e interações em diferentes contextos sociais e escolares, com o intuito de oferecer uma análise abrangente de seu comportamento, desenvolvimento e desafios específicos. "+g.O+" paciente descrit"+g.e+" apresenta um conjunto de características que são consistentes com a hipótese de **{HIPOTESE}.** A seguir, destaco alguns aspectos importantes que indicam a necessidade de observações mais específicas para a elaboração de um plano de intervenção apropriado.",
     "As características interferem significativamente nas atividades diárias "+g.do+" paciente. O manejo desses comportamentos precisa de uma combinação de intervenções terapêuticas, pedagógicas e, em alguns casos, de suporte multiprofissional."
@@ -1915,7 +1999,7 @@ function textosPadraoLaudo(g,chaveHipotese){
     "Portanto, as dificuldades iniciais são esperadas e devem ser encaradas como parte do desenvolvimento gradual, mas precisam continuar sendo observadas.",
     "Essa abordagem deve ser colaborativa e sensível às necessidades de ambos, mas também firme na importância da escolarização e da introdução gradual de novos desafios para "+g.o+" paciente. É importante que a família seja apoiada nesse processo para que possa atuar de forma mais assertiva e confiante na promoção do desenvolvimento da criança.",
     "O **Transtorno do Déficit de Atenção com Hiperatividade (TDAH)** pode vir acompanhado de **comorbidades**, que precisam ser continuamente observadas, pois influenciam diretamente no desenvolvimento da criança. O acompanhamento terapêutico é essencial para que os profissionais possam trabalhar não apenas as habilidades cognitivas e sociais, mas também a **conduta da criança diante de diferentes situações**, preparando-a para lidar melhor com os desafios que surgirão na adolescência e na vida adulta.",
-    "Durante a observação pedagógica realizada em atendimento, "+g.o+" paciente demonstrou comportamentos que confirmam o **Transtorno do Déficit de Atenção com Hiperatividade (TDAH)** e outras compatíveis com características **do Transtorno do Processamento Auditivo Central (TPAC)**. "+g.O+" paciente apresenta dificuldades em manter a atenção por períodos prolongados, se distrai facilmente com estímulos do ambiente e, por vezes, demonstra não compreender comandos verbais simples, necessitando que as instruções sejam repetidas ou reforçadas com apoio visual."
+    "Durante a observação pedagógica realizada em atendimento, "+g.o+" paciente demonstrou comportamentos que confirmam o **Transtorno do Déficit de Atenção com Hiperatividade (TDAH)**"+(tpac?" e outras compatíveis com características **do Transtorno do Processamento Auditivo Central (TPAC)**":"")+". "+g.O+" paciente apresenta dificuldades em manter a atenção por períodos prolongados, se distrai facilmente com estímulos do ambiente e, por vezes, demonstra não compreender comandos verbais simples, necessitando que as instruções sejam repetidas ou reforçadas com apoio visual."
   ].join("\n");
   // Corroboração da escala SNAP-IV: texto de TDAH — só vem preenchido quando a hipótese principal é TDAH.
   t.textoCorroboracao = perfil!=="TDAH" ? "" : [
@@ -1974,17 +2058,38 @@ const fraseDeDisponibilidade="Desde já, coloco-me à disposição para maiores 
 // Preenche os campos de texto com o texto-padrão do modelo. `preencherVazios`
 // só na montagem inicial (campo vazio depois disso = a psicóloga apagou de
 // propósito para tirar o bloco do relatório). Ao trocar o sexo ou a hipótese
-// diagnóstica, troca o texto-padrão (masculino/feminino, TEA/TDAH) somente
+// diagnóstica, troca o texto-padrão (masculino/feminino, hipóteses marcadas) somente
 // em campos que ainda não foram editados.
+function textosPadraoAtuais(){
+  return textosPadraoLaudo(formasGenero(valor("sexo")),chaveDaHipotesePrincipal(),diagnosticosMarcados());
+}
+// Tudo o que um campo não editado pode conter, inclusive o salvo por versões anteriores (que citavam
+// TOD, TPAC, autismo etc. sempre): cada texto sem nenhum e com todos os diagnósticos condicionais.
+function variantesDosTextosPadrao(){
+  return ["Masculino","Feminino"].flatMap(sx=>["TDAH","TEA","OUTRA"].flatMap(ch=>
+    [[],["TEA","TDAH","TOD","TPAC"]].map(m=>textosPadraoLaudo(formasGenero(sx),ch,new Set(m)))));
+}
+// A Metodologia é trocada parágrafo a parágrafo: o campo pode ter escalas ligadas/desligadas ou linhas
+// editadas, e os parágrafos que continuam iguais ao padrão precisam acompanhar as hipóteses.
+function atualizarParagrafosDaMetodologia(texto,atual,variantes){
+  const PARTES=["CARS","ATA","SNAPIV","TOD","MCHAT","partindo"];
+  return String(texto).split(/\r?\n/).map(linha=>{
+    const parte=PARTES.find(p=>variantes.some(v=>v._metodologiaPartes[p]===linha.trim()));
+    return parte?atual._metodologiaPartes[parte]:linha;
+  }).join("\n");
+}
 function aplicarTextosPadrao(preencherVazios){
-  const chaveHipotese=chaveDaHipotese(hipotesesParaRelatorio()[0]||"");
-  const atual=textosPadraoLaudo(formasGenero(valor("sexo")),chaveHipotese);
-  const variantes=["Masculino","Feminino"].flatMap(sx=>["TDAH","TEA","OUTRA"].map(ch=>textosPadraoLaudo(formasGenero(sx),ch)));
+  const atual=textosPadraoAtuais();
+  const variantes=variantesDosTextosPadrao();
   Object.keys(atual).forEach(id=>{
     const el=document.getElementById(id); if(!el)return;
     const v=el.value;
     if((preencherVazios&&!v.trim())||variantes.some(variante=>v===variante[id]))el.value=atual[id];
   });
+  const metodologia=document.getElementById("metodologia");
+  if(metodologia)metodologia.value=atualizarParagrafosDaMetodologia(metodologia.value,atual,variantes);
+  const atualizarCitacoes=atualizadorDeCitacoesDoQuadro();
+  document.querySelectorAll("#quadrosObservacao textarea").forEach(el=>{el.value=atualizarCitacoes(el.value);});
   atualizarBotoesEscalasMetodologia();
 }
 
@@ -1994,7 +2099,13 @@ function aplicarTextosPadrao(preencherVazios){
 // usado ao ligar o ícone correspondente.
 function chaveDoMetodo(id){return {CARS:"cars",ATA:"ata",SNAPIV:"snap",PORTAGE:"portage",TOD:"tod",MCHAT:"mchat"}[id];}
 function metodologiaDoRelatorio(){
-  let texto=valor("metodologia").replace(/\*\*PROTOCOLO UTILIZADO\*\*/g,"**METODOLOGIA E PROTOCOLOS UTILIZADOS**");
+  const atual=textosPadraoAtuais(), marcados=diagnosticosMarcados();
+  let texto=atualizarParagrafosDaMetodologia(valor("metodologia"),atual,variantesDosTextosPadrao())
+    .replace(/\*\*PROTOCOLO UTILIZADO\*\*/g,"**METODOLOGIA E PROTOCOLOS UTILIZADOS**");
+  // Sem a hipótese e sem o protocolo respondido, o TOD não aparece (nem na lista de instrumentos).
+  if(!marcados.has("TOD")&&!(metodoIncluido("tod")&&analisarTOD().pre>0)){
+    texto=texto.split("\n").filter(linha=>linha.trim()!==atual._metodologiaPartes.TOD).join("\n").replace("SNAP IV, TOD e PORTAGE","SNAP IV e PORTAGE");
+  }
   // "Partindo de uma hipótese diagnóstica de **TEA…**": o texto-padrão vem com TEA; no relatório segue a hipótese principal.
   // (Textos salvos antes da correção ainda trazem o TEA fixo; sem nenhuma hipótese marcada, a frase fica neutra.)
   if(!hipotesesParaRelatorio().length)texto=texto.replace(/Partindo de uma hipótese diagnóstica de \*\*(TEA - Transtorno do Espectro Autista|\{HIPOTESE\})\*\*/g,"Partindo da hipótese diagnóstica investigada");
@@ -2013,7 +2124,7 @@ function metodoNoRelatorio(chave){
 }
 
 function paragrafoEscala(escalaId){
-  return textosPadraoLaudo(formasGenero(valor("sexo")))._metodologiaPartes[escalaId];
+  return textosPadraoAtuais()._metodologiaPartes[escalaId];
 }
 
 // Um ícone fica "ativo" quando o parágrafo daquela escala está presente no
@@ -2839,6 +2950,10 @@ async function perfilProfissional(){
   return _perfilProfissionalCache;
 }
 
+// Subir quando o gerador mudar o que sai no relatório: o Histórico marca os documentos salvos com outra
+// versão. Mesmo valor em backend/app/core/versao.py.
+const VERSAO_GERADOR="2026-11-30";
+
 async function gerarDocumentoLaudoHTML(){
   atualizarInterpretacoes();
   calcularCARS();
@@ -2847,6 +2962,9 @@ async function gerarDocumentoLaudoHTML(){
   const prob=probabilidades();
   atualizarIdadeCognitivaDoCabecalho();
   const opcoesTexto={probabilidadeTEA:prob.tea,probabilidadeTDAH:prob.tdah,hipotese:nomeDaHipotesePrincipal()};
+  // Os textos fixos das escalas só citam o diagnóstico delas quando ele está marcado.
+  const marcados=diagnosticosMarcados(), comTEA=marcados.has("TEA"), comTDAH=marcados.has("TDAH"), comTOD=marcados.has("TOD");
+  const atualizarCitacoes=atualizadorDeCitacoesDoQuadro();
   const texto=(id,opcoes)=>blocoDeTexto(valor(id),Object.assign({},opcoesTexto,opcoes||{}));
   const QUEBRA='<div class="quebra"></div>';
   const partes=[];
@@ -2922,7 +3040,7 @@ async function gerarDocumentoLaudoHTML(){
   /* Quadros de comportamento separados por área do desenvolvimento
      (modelo do relatório): a 1ª hipótese sem faixa; as demais abertas pela
      faixa "HIPÓTESE DE …". */
-  const quadros=hipotesesDoQuadro().map(h=>({h,linhas:linhasDoQuadro(h.chave).filter(l=>l.slice(0,4).some(x=>x.trim()))})).filter(q=>q.linhas.length);
+  const quadros=hipotesesDoQuadro().map(h=>({h,linhas:linhasDoQuadro(h.chave).map(l=>l.map(atualizarCitacoes)).filter(l=>l.slice(0,4).some(x=>x.trim()))})).filter(q=>q.linhas.length);
   quadros.forEach((q,indice)=>{
     if(indice>0)partes.push('<div class="faixa centro">HIPÓTESE DE '+esc(nomeDaHipoteseNoRelatorio(q.h).toUpperCase())+"</div>");
     const principal=indice===0;
@@ -2994,11 +3112,11 @@ async function gerarDocumentoLaudoHTML(){
     partes.push(texto("textoAtendimentos"));
     if(cars!==null){
       const faixa=cars<30?"não apresentou":"apresentou";
-      partes.push('<p class="recuo">Segue abaixo rastreamento dos comportamentos utilizando a <strong>Escala CARS,</strong> que caracterizam o <strong>TEA-Transtorno do Espectro Autista.</strong> A escala '+faixa+" atraso importante de desenvolvimento dos comportamentos com um resultado de "+destaqueAmarelo(numeroBR(cars)+" PONTOS")+(valor("carsPercentualFalhas")!==""?", e de "+destaqueAmarelo(valor("carsPercentualFalhas")+"% de falhas")+" do que se espera para sua idade de acordo com o marco de desenvolvimento infantil":"")+".</p>");
+      partes.push('<p class="recuo">Segue abaixo rastreamento dos comportamentos utilizando a <strong>Escala CARS'+(comTEA?',</strong> que caracterizam o <strong>TEA-Transtorno do Espectro Autista.':'.')+'</strong> A escala '+faixa+" atraso importante de desenvolvimento dos comportamentos com um resultado de "+destaqueAmarelo(numeroBR(cars)+" PONTOS")+(valor("carsPercentualFalhas")!==""?", e de "+destaqueAmarelo(valor("carsPercentualFalhas")+"% de falhas")+" do que se espera para sua idade de acordo com o marco de desenvolvimento infantil":"")+".</p>");
     }
     if(imgCARS){
       partes.push('<div class="grafico"><img src="'+imgCARS+'" data-mm="110" style="width:110mm"></div>');
-      const faixasCARS=[["Normal - &nbsp;15 à 29,5 pontos",c=>c<30],["Autismo leve-moderado &nbsp;- 30 à 36,5 pontos",c=>c>=30&&c<37],["Autismo grave – acima de 37 pontos",c=>c>=37]];
+      const faixasCARS=[["Normal - &nbsp;15 à 29,5 pontos",c=>c<30],[(comTEA?"Autismo leve-moderado":"Leve-moderado")+" &nbsp;- 30 à 36,5 pontos",c=>c>=30&&c<37],[(comTEA?"Autismo grave":"Grave")+" – acima de 37 pontos",c=>c>=37]];
       partes.push('<p class="centro"><strong><span style="font-size:7.5pt"><mark class="cinza">Classificação:&nbsp;</mark> '+faixasCARS.map(([t,naFaixa])=>'<mark class="'+(cars!==null&&naFaixa(cars)?"amarelo":"cinza")+'">'+t+"</mark>").join(" / ")+"</span></strong></p>");
     }
   }
@@ -3007,9 +3125,9 @@ async function gerarDocumentoLaudoHTML(){
   if(metodoIncluido("ata")&&valor("ata")!==""){
     const imgATA=graficoATA();
     const pontosATA=Number(valor("ata"));
-    partes.push('<p class="recuo">Os comportamentos observados direta e indiretamente e de acordo com as observações, foram totalizados '+destaqueAmarelo(valor("ata")+" pontos na análise da escala ATA")+" o que significa que "+g.o+" paciente apresenta "+destaqueAmarelo((valor("ataPercentual")||"0")+"% de características")+" (rastreada por essa escala) que correspondem ao <strong>TEA- Transtorno do Espectro Autista.</strong></p>");
+    partes.push('<p class="recuo">Os comportamentos observados direta e indiretamente e de acordo com as observações, foram totalizados '+destaqueAmarelo(valor("ata")+" pontos na análise da escala ATA")+" o que significa que "+g.o+" paciente apresenta "+destaqueAmarelo((valor("ataPercentual")||"0")+"% de características")+" (rastreada por essa escala)"+(comTEA?" que correspondem ao <strong>TEA- Transtorno do Espectro Autista.</strong>":".")+"</p>");
     const faixaATA=(texto,atingida)=>'<mark class="'+(atingida?"amarelo":"cinza")+'">'+texto+"</mark>";
-    partes.push('<p class="centro"><strong><span style="font-size:8pt">'+faixaATA("Pontuação acima de 16 pontos&nbsp; - &nbsp;Atraso no desenvolvimento",pontosATA>16&&pontosATA<=20)+"&nbsp; / &nbsp;"+faixaATA("Pontuação acima 20 pontos&nbsp; - &nbsp;Traços Autísticos",pontosATA>20)+"</span></strong></p>");
+    partes.push('<p class="centro"><strong><span style="font-size:8pt">'+faixaATA("Pontuação acima de 16 pontos&nbsp; - &nbsp;Atraso no desenvolvimento",pontosATA>16&&pontosATA<=20)+"&nbsp; / &nbsp;"+faixaATA("Pontuação acima 20 pontos&nbsp; - &nbsp;"+(comTEA?"Traços Autísticos":"Presença expressiva dos comportamentos rastreados"),pontosATA>20)+"</span></strong></p>");
     if(imgATA)partes.push('<div class="grafico"><img src="'+imgATA+'" data-mm="110" style="width:110mm"></div>');
     if(ATA_ITENS.some((_,i)=>valor("ata_perc_"+i)!=="")){
       const celula=(i)=>'<td style="background:#dbe5f1"><strong><span style="font-size:7pt">'+esc(ATA_ITENS[i][1])+'</span></strong></td><td class="centro" style="background:#dbe5f1"><strong><span style="font-size:7pt">'+esc(valor("ata_perc_"+i)?valor("ata_perc_"+i)+"%":"-")+"</span></strong></td>";
@@ -3036,7 +3154,9 @@ async function gerarDocumentoLaudoHTML(){
     const des=snap.des, hip=snap.hip;
     const fraseDes=des>=LIMIAR?"considera-se que <strong>EXISTEM</strong> sintomas de <strong>DESATENÇÃO</strong>":"considera-se que <strong>NÃO EXISTEM</strong> sintomas suficientes de <strong>DESATENÇÃO</strong>";
     const fraseHip=hip>=LIMIAR?(des>=LIMIAR?"considerando que <strong>TAMBÉM EXISTEM</strong> sintomas de <strong>HIPERATIVIDADE.</strong>":"considerando que <strong>EXISTEM</strong> sintomas de <strong>HIPERATIVIDADE.</strong>"):"considerando que <strong>NÃO EXISTEM</strong> sintomas suficientes de <strong>HIPERATIVIDADE.</strong>";
-    partes.push('<p class="recuo">De acordo com a análise dos dados para os comportamentos do <strong>TDAH - Transtorno do Déficit de Atenção e Hiperatividade,</strong> a partir das observações da Família, segue abaixo gráfico do resultado para apreciação médica, pois <strong>foram pontuados '+doisDigitos(des)+" itens “bastante” e “demais” nas características de 1 a 9</strong>, "+fraseDes+" e <strong>foram "+doisDigitos(hip)+" itens pontuados “bastante” e “demais” nas características 10 a 18</strong> "+fraseHip+' <mark class="cinza"><strong>Este gráfico é apenas um ponto de partida para levantamento de alguns possíveis sintomas primários do TDAH.</strong></mark></p>');
+    const alvoSNAP=comTDAH?"para os comportamentos do <strong>TDAH - Transtorno do Déficit de Atenção e Hiperatividade,</strong>":"dos comportamentos rastreados pela <strong>Escala SNAP-IV,</strong>";
+    const sintomasSNAP=comTDAH?"sintomas primários do TDAH":"sinais de desatenção e de hiperatividade/impulsividade";
+    partes.push('<p class="recuo">De acordo com a análise dos dados '+alvoSNAP+' a partir das observações da Família, segue abaixo gráfico do resultado para apreciação médica, pois <strong>foram pontuados '+doisDigitos(des)+" itens “bastante” e “demais” nas características de 1 a 9</strong>, "+fraseDes+" e <strong>foram "+doisDigitos(hip)+" itens pontuados “bastante” e “demais” nas características 10 a 18</strong> "+fraseHip+' <mark class="cinza"><strong>Este gráfico é apenas um ponto de partida para levantamento de alguns possíveis '+sintomasSNAP+'.</strong></mark></p>');
     partes.push('<div class="graficos-lado">'+[imgsSNAP.pontos,imgsSNAP.perc].filter(Boolean).map(src=>'<img src="'+src+'" data-mm="80" style="width:80mm">').join("")+"</div>");
     const paragrafosSNAP=valor("textoSNAP").split(/\r?\n/);
     const fechamento=paragrafosSNAP.findIndex(par=>/^\s*Essas características/i.test(par));
@@ -3067,7 +3187,7 @@ async function gerarDocumentoLaudoHTML(){
   if(metodoIncluido("tod")&&tod.pre>0){
     partes.push('<h3><mark class="cinza">Protocolo TOD — Transtorno Opositor Desafiador</mark></h3>');
     if(tod.completo){
-      partes.push('<p class="recuo">Foram identificados <strong>'+tod.pos+" de "+todItens.length+"</strong> comportamentos compatíveis com o "+"Transtorno Opositor Desafiador (TOD), o que corresponde a <strong>"+tod.perc+'%</strong> dos itens do protocolo.</p>');
+      partes.push('<p class="recuo">Foram identificados <strong>'+tod.pos+" de "+todItens.length+"</strong> comportamentos "+(comTOD?"compatíveis com o Transtorno Opositor Desafiador (TOD)":"listados no Protocolo TOD")+", o que corresponde a <strong>"+tod.perc+'%</strong> dos itens do protocolo.</p>');
     }else{
       partes.push('<p class="recuo">Protocolo TOD respondido parcialmente ('+tod.pre+" de "+todItens.length+' itens) — resultado percentual não calculado por falta de preenchimento completo.</p>');
     }
@@ -3130,7 +3250,7 @@ async function gerarDocumentoLaudoHTML(){
   }
 
   const titulo="Relatório - "+(valor("nomePaciente")||"Paciente");
-  return '<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>'+esc(titulo)+"</title><style>"+CSS_LAUDO+"</style></head><body>"+
+  return '<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="versao-gerador" content="'+VERSAO_GERADOR+'"><title>'+esc(titulo)+"</title><style>"+CSS_LAUDO+"</style></head><body>"+
     '<div class="moldura"></div>'+
     '<div class="capa"><img src="'+capa+'" data-mm="210" alt="Capa do relatório"></div>'+
     '<div class="cabecalho-pagina"><img src="'+LOGO_CABECALHO+'" data-mm="19" alt=""></div>'+
@@ -3575,10 +3695,17 @@ function mostrarPreviaDoLaudo(html){
   // PDF/Word do relatório gerados pelo backend (WeasyPrint / python-docx) a
   // partir do HTML montado por gerarDocumentoLaudoHTML().
   async function exportarLaudoNoSistema(formato, html, nomeArquivo) {
+    // O laudo e o paciente vão junto para o registro dos arquivos gerados. As hipóteses do registro saem das
+    // respostas do banco: grava antes o que ainda não foi (se falhar, o autosave tenta de novo).
+    if (laudoAtual && alteracoesPendentes) await salvarRespostasNoBanco().catch(() => {});
+    const corpo = { html, file_name: nomeArquivo };
+    if (laudoAtual) corpo.report_id = laudoAtual.id;
+    const paciente = pacienteAtual || pacienteCarregado;
+    if (paciente) corpo.patient_id = paciente.id;
     const resposta = await requisitar('/documents/' + formato, {
       method: 'POST',
       headers: Object.assign({ 'Content-Type': 'application/json' }, token ? { Authorization: 'Bearer ' + token } : {}),
-      body: JSON.stringify({ html, file_name: nomeArquivo }),
+      body: JSON.stringify(corpo),
     });
     const blob = await resposta.blob();
     const url = URL.createObjectURL(blob);

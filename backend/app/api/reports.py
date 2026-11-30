@@ -38,6 +38,7 @@ from app.services.ai import (
     resolve_ai_credentials,
 )
 from app.api.documents import MIME_DOCX, nome_de_arquivo_seguro, resposta_de_arquivo
+from app.services.arquivos_gerados import registrar_arquivo, registrar_versao_anterior
 from app.services.laudo_documento import DocumentoInvalidoError, html_para_docx
 from app.services.pdf_do_laudo import RULE_TYPES_COM_HTML_PRONTO, render_report_pdf
 
@@ -54,7 +55,10 @@ def _get_template_or_404(template_id: UUID, db: Session, current: Psychologist) 
 # Respostas (fotos em base64) e HTML final: cada uma passa de 1 MB. Rotas
 # que não usam essas colunas carregam o laudo sem elas.
 SEM_COLUNAS_PESADAS = (defer(Report.answers_json), defer(Report.generated_text))
-_CAMPOS_DO_RESUMO = list(ReportResumoOut.model_fields)
+# `documento_desatualizado` é calculado a partir de `inicio_do_documento`.
+_CAMPOS_DO_RESUMO = [c for c in ReportResumoOut.model_fields if c != "documento_desatualizado"] + [
+    "inicio_do_documento"
+]
 
 
 def _get_report_do_psicologo(report_id: UUID, db: Session, current: Psychologist, *opcoes) -> Report:
@@ -68,6 +72,11 @@ def _get_report_do_psicologo(report_id: UUID, db: Session, current: Psychologist
             detail="Protocolo não encontrado. Ele pode ter sido excluído ou pertencer a outra conta.",
         )
     return report
+
+
+def _tem_documento_pronto(db: Session, report: Report) -> bool:
+    """O `generated_text` deste laudo é o documento em HTML (e não o texto do motor de regras antigo)."""
+    return db.get(ReportTemplate, report.template_id).schema_json.get("rule_type") in RULE_TYPES_COM_HTML_PRONTO
 
 
 def _salvar_e_resumir(db: Session, report: Report) -> Report:
@@ -205,6 +214,8 @@ def generate_text(
             ),
         ) from exc
 
+    if _tem_documento_pronto(db, report):
+        registrar_versao_anterior(db, owner_id=current.id, report_id=report.id)
     report.generated_text = sections.como_texto()
     db.commit()
     db.refresh(report)
@@ -272,8 +283,15 @@ def update_text(
     # A psicóloga revisa/edita o texto gerado pela IA antes da exportação
     # final (SPEC.md seção 5: nunca exportar sem revisão humana).
     report = _get_report_do_psicologo(report_id, db, current, *SEM_COLUNAS_PESADAS)
+    documento_pronto = _tem_documento_pronto(db, report)
+    ids = {"owner_id": current.id, "patient_id": report.patient_id, "report_id": report.id}
+    if documento_pronto:
+        registrar_versao_anterior(db, owner_id=current.id, report_id=report.id, novo_html=data.generated_text)
     report.generated_text = data.generated_text
-    return _salvar_e_resumir(db, report)
+    salvo = _salvar_e_resumir(db, report)
+    if documento_pronto:
+        registrar_arquivo(db, **ids, html=data.generated_text, formato="html", evento="gerado")
+    return salvo
 
 
 @router.put("/api/reports/{report_id}/answers", response_model=ReportResumoOut)
@@ -444,12 +462,14 @@ def download_pdf(
     template = db.get(ReportTemplate, report.template_id)
     # Os bytes recém-gerados vão direto na resposta (antes eram relidos do
     # storage logo depois de salvos — uma ida e volta a mais no S3).
-    chave_pdf, conteudo = render_report_pdf(
+    chave_pdf, conteudo, html = render_report_pdf(
         patient=report.patient, template=template, report=report, psychologist=current
     )
 
+    ids = {"owner_id": current.id, "patient_id": report.patient_id, "report_id": report.id}
     report.pdf_path = chave_pdf
     db.commit()
+    registrar_arquivo(db, **ids, html=html, formato="pdf", evento="baixado", conteudo=conteudo)
 
     nome_arquivo = nome_de_arquivo_seguro(f"laudo_{report.patient.name}_{report.id}", "pdf")
     return Response(
@@ -481,5 +501,15 @@ def download_docx(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail='Este protocolo foi salvo num formato antigo. Abra o protocolo e clique em "Salvar Protocolo" para gerar o Word.',
         ) from exc
+    registrar_arquivo(
+        db,
+        owner_id=current.id,
+        patient_id=report.patient_id,
+        report_id=report.id,
+        html=report.generated_text,
+        formato="docx",
+        evento="baixado",
+        conteudo=conteudo,
+    )
     nome = nome_de_arquivo_seguro(f"laudo_{report.patient.name}", "docx")
     return resposta_de_arquivo(conteudo, MIME_DOCX, nome)

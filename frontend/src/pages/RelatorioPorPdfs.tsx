@@ -137,7 +137,9 @@ export default function RelatorioPorPdfs() {
     setErro(null)
     try {
       const nome = nomeArquivo(paciente!.name)
-      await downloadBlob(`/documents/${formato}`, { html: await documento(), file_name: nome }, `${nome}.${formato}`)
+      // O laudo e o paciente vão junto para o registro dos arquivos gerados.
+      const corpo = { html: await documento(), file_name: nome, report_id: laudoId, patient_id: pacienteId }
+      await downloadBlob(`/documents/${formato}`, corpo, `${nome}.${formato}`)
     } catch (e) {
       setErro(e instanceof ApiError ? e.message : `Não foi possível gerar o ${formato === 'pdf' ? 'PDF' : 'Word'}.`)
     } finally {

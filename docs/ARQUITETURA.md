@@ -37,6 +37,7 @@ escalas, interpreta, e monta o HTML do relatório. O backend guarda esse HTML e 
 | Modelos | `backend/app/models/` | Tabelas |
 | Schemas | `backend/app/schemas/` | Formatos de entrada/saída |
 | Exportação | `services/laudo_documento.py`, `services/pdf_do_laudo.py` | HTML → PDF e Word; PDF em cache |
+| Arquivos gerados | `services/arquivos_gerados.py`, `api/generated_documents.py` | Guarda o que o sistema produziu e deixa baixar depois |
 | Laudo por IA | `services/laudo_ia.py`, `laudo_ia_jobs.py`, `ata.py`, `pendencias.py` | Geração em segundo plano, pontuação da ATA, pendências |
 | IA | `services/ai/` | Provedores, prompts, agentes (extração, especialistas, anexos) |
 | Storage | `services/storage.py` | Disco local ou S3, pelas mesmas funções |
@@ -83,6 +84,9 @@ erDiagram
     reports ||--o{ report_change_logs : "report_id"
     reports ||--o{ patient_attachments : "report_id"
     psychologists ||--o{ report_change_logs : "psychologist_id"
+    psychologists ||--o{ generated_documents : "owner_id"
+    patients ||--o{ generated_documents : "patient_id (opcional)"
+    reports ||--o{ generated_documents : "report_id (opcional)"
 ```
 
 | Tabela | Conteúdo importante |
@@ -92,12 +96,13 @@ erDiagram
 | `reports` | `answers_json` (respostas), `computed_json` (pontuação, catálogo, estudo de caso da IA), `generated_text` (HTML final), `pdf_path` |
 | `report_templates` | `schema_json` com `rule_type`: `custom_form` (protocolo padrão, "porta-laudo"), `protocolo` (modelo próprio), `relatorio_ia_pdf` (relatório por PDFs antigo) ou os tipos do motor antigo |
 | `report_change_logs` | Registro de atividades (quem mudou qual campo) |
+| `generated_documents` | Arquivos gerados: evento (`gerado`, `baixado`, `versao_anterior`), formato, chaves no storage, hash do HTML de origem, versão do gerador e hipóteses marcadas |
 | `ai_settings` | Provedor, modelo e chave **criptografada** |
 | `patient_photos`, `patient_attachments` | Galeria e anexos para completar pendências |
 | `guardian_form_submissions` | Formulários dos responsáveis |
 | `consolidated_reports` | Legado, sem uso novo |
 
-Migrations: `backend/alembic/versions/` (12). Rodam sozinhas no start do container.
+Migrations: `backend/alembic/versions/` (13). Rodam sozinhas no start do container.
 
 ## Onde ficam os arquivos (storage)
 
@@ -109,14 +114,24 @@ Migrations: `backend/alembic/versions/` (12). Rodam sozinhas no start do contain
 | `covers` | Capa padrão de cada psicóloga |
 | `form_pdfs` | PDFs enviados ao Laudo por IA, cache das leituras (`extracoes/`) e andamento das gerações (`laudo_ia_jobs/`) |
 | `reports` | PDFs gerados em cache |
+| `gerados` | Arquivos gerados guardados como prova: HTML de origem comprimido (`.html.gz`) e os PDFs e Words entregues, em `<psicóloga>/<paciente ou sem-paciente>/` |
 | `anexos` | Fotos e documentos das pendências |
 | `guardian_forms` | Originais dos formulários dos responsáveis |
+
+### Arquivos gerados
+
+* Registram: salvar o documento (`PUT /api/reports/{id}/text`, guardando antes o que ia ser substituído) e baixar (`GET /api/reports/{id}/pdf|docx`, `POST /api/documents/pdf|docx`).
+* O mesmo laudo, formato e HTML de origem gera um registro só. Um novo download depois de uma mudança no conversor não substitui o arquivo guardado.
+* Se guardar falhar (disco cheio, S3 fora do ar), salvar e baixar continuam funcionando; fica uma linha "Falha ao registrar" no log da aplicação.
+* Nada é apagado por tempo. A exclusão definitiva do paciente apaga os registros e os arquivos dele; arquivo usado por outro registro fica. Não há exclusão de laudo nem de conta no sistema.
+* Documento baixado antes de o paciente ser salvo fica "sem paciente". Ele só é apagado junto com um paciente se o conteúdo for idêntico ao de um documento desse paciente.
+* O espaço cresce sempre: cada documento novo (alguns MB, quase tudo imagem, que quase não comprime) e cada PDF ou Word baixado. Acompanhe o tamanho do volume e dos backups.
 
 **Não renomeie nada disso:** os caminhos estão gravados no banco e nos volumes.
 
 ## Rotas da API
 
-74 rotas, agrupadas (lista completa: rodar localmente e abrir `/docs`, que só existe fora de produção).
+76 rotas, agrupadas (lista completa: rodar localmente e abrir `/docs`, que só existe fora de produção).
 
 | Grupo | Prefixo | Arquivo |
 |---|---|---|
@@ -130,6 +145,7 @@ Migrations: `backend/alembic/versions/` (12). Rodam sozinhas no start do contain
 | Protocolos próprios | `/api/protocolos` | `api/protocolos.py` |
 | Modelos (motor antigo e porta-laudo) | `/api/templates` | `api/templates.py` |
 | PDF e Word | `/api/documents/{pdf,docx}`, `/api/reports/{id}/{pdf,docx}` | `api/documents.py`, `api/reports.py` |
+| Arquivos gerados | `/api/generated-documents`, `/api/generated-documents/{id}/{pdf,docx}` | `api/generated_documents.py` |
 | Responsáveis | `/api/patients/{id}/guardian-forms` | `api/guardian_forms.py` |
 | IA | `/api/settings/ai` | `api/ai_settings.py` |
 | Painel e saúde | `/api/stats/summary`, `/api/health` | `api/stats.py`, `main.py` |

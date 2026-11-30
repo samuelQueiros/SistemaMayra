@@ -178,7 +178,9 @@ export default function AtendimentoProtocolo() {
     setOcupado(formato)
     try {
       const nome = nomeArquivo(r.identificacao.nome)
-      await downloadBlob(`/documents/${formato}`, { html: await documento(), file_name: nome }, `${nome}.${formato}`)
+      // O laudo e o paciente vão junto para o registro dos arquivos gerados.
+      const corpo = { html: await documento(), file_name: nome, report_id: laudoId ?? undefined, patient_id: pacienteId ?? undefined }
+      await downloadBlob(`/documents/${formato}`, corpo, `${nome}.${formato}`)
     } catch (e) {
       setErro(e instanceof ApiError ? e.message : `Não foi possível gerar o ${formato === 'pdf' ? 'PDF' : 'Word'}.`)
     } finally {

@@ -117,6 +117,7 @@ class ReportResumoOut(BaseModel):
     classification_override: str | None = None
     clinical_sections_json: dict | None = None
     created_at: datetime
+    documento_desatualizado: bool = False
 
     @field_validator("computed_json", mode="before")
     @classmethod

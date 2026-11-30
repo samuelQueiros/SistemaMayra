@@ -153,3 +153,7 @@ def get_attachments_storage() -> Storage:
 
 def get_guardian_forms_storage() -> Storage:
     return _build_storage("guardian_forms")
+
+
+def get_generated_storage() -> Storage:
+    return _build_storage("gerados")

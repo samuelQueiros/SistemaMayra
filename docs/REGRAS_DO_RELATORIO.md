@@ -9,6 +9,7 @@ vive em `frontend/public/formulario-novo-paciente.html` (chamado abaixo de **HTM
 * [Ordem das seções](#ordem-das-seções)
 * [Regras de idade](#regras-de-idade)
 * [Escalas e cálculos](#escalas-e-cálculos)
+* [Só as hipóteses marcadas](#só-as-hipóteses-marcadas)
 * [Textos obrigatórios e termos proibidos](#textos-obrigatórios-e-termos-proibidos)
 * [Fechamento do relatório](#fechamento-do-relatório)
 * [Tabelas, gráficos e Word](#tabelas-gráficos-e-word)
@@ -60,6 +61,32 @@ Nenhuma quebra de página é forçada no meio do texto, exceto antes da galeria.
 
 Escalas podem ser tiradas do relatório pela psicóloga (`__metodosExcluidos`): os dados continuam salvos e só
 os blocos somem. Backend: `api/pendencias.py`.
+
+## Só as hipóteses marcadas
+
+O relatório só fala das hipóteses marcadas (ou escritas em "Hipóteses como devem sair"). Tudo em HTML:
+`diagnosticosMarcados()`, `textosPadraoLaudo()` e `gerarDocumentoLaudoHTML()`.
+
+| Sem a hipótese | O que muda |
+|---|---|
+| TEA | CARS, ATA e M-CHAT continuam com a pontuação, sem citar autismo ou TEA: parágrafos da Metodologia, texto do resultado e faixas de classificação. TOD e TPAC nos quadros não citam TEA |
+| TDAH | SNAP-IV (Metodologia e texto do resultado) sem citar TDAH. Quadros de TEA e TOD não citam TDAH |
+| TOD | O texto de TDAH não cita TOD. Protocolo TOD respondido mantém o nome do instrumento, sem afirmar compatibilidade com o transtorno. Sem resposta, sai também da Metodologia |
+| TPAC | A síntese de TDAH não cita TPAC |
+
+Menções que continuam mesmo sem a hipótese: o nome oficial em inglês das escalas (Childhood Autism Rating
+Scale, Modified Checklist for Autism in Toddlers); o nome do Protocolo TOD quando respondido; a apresentação
+da profissional (experiência com crianças com TEA); a anamnese, o histórico e os encaminhamentos escolhidos; e
+a arte padrão da capa.
+
+* Texto automático **não editado** acompanha as hipóteses, inclusive o salvo por versões anteriores
+  (`variantesDosTextosPadrao()`; a Metodologia é trocada parágrafo a parágrafo).
+* Texto **editado** não é alterado: `gerarRelatorio()` avisa na tela, sem bloquear, quando um campo narrativo
+  cita diagnóstico não marcado (`diagnosticosNaoMarcadosNosCampos()`). O Relatório por IA monta o documento sem
+  passar por esse aviso.
+* **Versão do gerador**: `VERSAO_GERADOR` (HTML) e `backend/app/core/versao.py`, com o mesmo valor. Vai no
+  documento (`<meta name="versao-gerador">`) e em `/api/health`. O Histórico marca o protocolo padrão salvo com
+  outra versão. Subir o valor quando mudar o que sai no relatório.
 
 ## Textos obrigatórios e termos proibidos
 

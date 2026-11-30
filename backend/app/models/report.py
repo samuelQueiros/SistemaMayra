@@ -2,10 +2,11 @@
 
 import uuid
 
-from sqlalchemy import ForeignKey, Index, JSON, String, Text
-from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy import ForeignKey, Index, JSON, String, Text, func
+from sqlalchemy.orm import Mapped, column_property, mapped_column, relationship
 
 from app.core.database import Base
+from app.core.versao import MARCA_DA_VERSAO
 from app.models.base import CreatedAtMixin, UUIDPrimaryKeyMixin
 
 
@@ -21,6 +22,8 @@ class Report(UUIDPrimaryKeyMixin, CreatedAtMixin, Base):
     answers_json: Mapped[dict] = mapped_column(JSON)
     computed_json: Mapped[dict | None] = mapped_column(JSON, default=None)
     generated_text: Mapped[str | None] = mapped_column(Text, default=None)
+    # Só o começo do documento (onde fica a versão do gerador): as listas não carregam o HTML inteiro.
+    inicio_do_documento: Mapped[str | None] = column_property(func.substr(generated_text, 1, 300))
     pdf_path: Mapped[str | None] = mapped_column(String(500), default=None)
 
     # Permitem à psicóloga corrigir manualmente o que aparece no histórico
@@ -41,3 +44,9 @@ class Report(UUIDPrimaryKeyMixin, CreatedAtMixin, Base):
     change_logs: Mapped[list["ReportChangeLog"]] = relationship(
         back_populates="report", order_by="ReportChangeLog.created_at.desc()"
     )
+
+    @property
+    def documento_desatualizado(self) -> bool:
+        """Há documento salvo e ele não foi montado pela versão atual do gerador. Só faz sentido para o
+        protocolo padrão (quem decide mostrar o aviso é o Histórico)."""
+        return bool(self.inicio_do_documento) and MARCA_DA_VERSAO not in self.inicio_do_documento

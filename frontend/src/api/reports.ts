@@ -55,3 +55,25 @@ export interface LogDeEdicao {
 
 export const listAllLogs = (patientId?: string) =>
   apiGet<LogDeEdicao[]>(`/logs${patientId ? `?patient_id=${patientId}` : ''}`)
+
+// Arquivos que o sistema gerou. `versao_atual` é um laudo antigo ainda sem registro: baixa-se pelo próprio laudo.
+export interface ArquivoGerado {
+  id: string
+  created_at: string
+  patient_id: string | null
+  patient_name: string | null
+  report_id: string | null
+  event: 'gerado' | 'baixado' | 'versao_anterior' | 'versao_atual'
+  format: 'html' | 'pdf' | 'docx' | null
+  hypotheses: string[] | null
+  generator_version: string | null
+  /** O download nesse formato devolve o arquivo entregue; senão, é convertido na hora. */
+  pdf_original: boolean
+  docx_original: boolean
+}
+
+export const listGeneratedDocuments = (patientId?: string) =>
+  apiGet<ArquivoGerado[]>(`/generated-documents${patientId ? `?patient_id=${patientId}` : ''}`)
+
+export const downloadGeneratedDocument = (id: string, formato: 'pdf' | 'docx', fileName: string) =>
+  downloadGet(`/generated-documents/${id}/${formato}`, fileName)

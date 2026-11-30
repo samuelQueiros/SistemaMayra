@@ -19,12 +19,14 @@ from app.models.patient_attachment import PatientAttachment
 from app.models.guardian_form_submission import GuardianFormSubmission
 from app.models.consolidated_report import ConsolidatedReport
 from app.schemas.patient import PatientCreate, PatientOut, PatientPhotoOut, PatientUpdate
+from app.services.arquivos_gerados import apagar_registros_do_paciente
 from app.services.storage import (
     get_photos_storage,
     get_reports_storage,
     get_form_pdfs_storage,
     get_attachments_storage,
     get_guardian_forms_storage,
+    get_generated_storage,
 )
 
 router = APIRouter(prefix="/api/patients", tags=["patients"])
@@ -99,8 +101,9 @@ def delete_patient(
     db: Session = Depends(get_db),
     current: Psychologist = Depends(get_current_psychologist),
 ) -> None:
-    """Exclusão definitiva: apaga o paciente, os laudos, anexos, formulários dos responsáveis, fotos e
-    os arquivos guardados. Com laudos, exige `confirmar_historico=true` (senão 409)."""
+    """Exclusão definitiva: apaga o paciente, os laudos, anexos, formulários dos responsáveis, fotos, o
+    registro dos arquivos gerados e os arquivos guardados. Com laudos, exige `confirmar_historico=true`
+    (senão 409)."""
     patient = get_patient_or_404(patient_id, db, current)
     reports = list(patient.reports)
     if reports and not confirmar_historico:
@@ -119,6 +122,11 @@ def delete_patient(
             if chave:
                 arquivos.append((storage, chave))
             db.delete(registro)
+    # Registro dos arquivos gerados (PDF, Word e HTML de origem): sai antes dos laudos, que ele referencia.
+    sem_uso = apagar_registros_do_paciente(
+        db, owner_id=current.id, patient_id=patient.id, report_ids=[r.id for r in reports]
+    )
+    arquivos.extend((get_generated_storage(), chave) for chave in sorted(sem_uso))
     # Anexos referenciam relatórios: apague os dependentes primeiro.
     db.flush()
     for report in reports:

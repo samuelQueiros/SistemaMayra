@@ -3,6 +3,19 @@
 Resumo por data, em linguagem simples, montado a partir do git. Os detalhes estão em
 [ENTREGAS.md](ENTREGAS.md) e o panorama em [docs/ESCOPO.md](docs/ESCOPO.md).
 
+## 2026-11-30
+
+### Corrigido
+* O relatório só fala das hipóteses marcadas. Sem TEA marcado, CARS, ATA e M-CHAT continuam com a pontuação, mas em texto neutro (o nome oficial em inglês permanece). O mesmo vale para o SNAP-IV sem TDAH e para o Protocolo TOD sem TOD. Sem a hipótese e sem o protocolo respondido, o TOD não aparece. Com a hipótese marcada, os textos são os de antes. Os textos neutros aguardam revisão da Mayra.
+* Textos de TDAH só citam TOD e TPAC quando eles também estão marcados. As linhas automáticas dos quadros só citam TEA e TDAH quando marcados.
+* Ao reabrir um laudo antigo, os textos automáticos que não foram editados são trocados.
+
+### Adicionado
+* Aviso na tela quando um texto editado cita um diagnóstico que não está marcado (não impede gerar o relatório).
+* No Histórico, o aviso "Gerado por versão anterior: abra e atualize o relatório" nos laudos do protocolo padrão salvos antes desta versão. O PDF e o Word desses laudos continuam com o texto antigo até serem atualizados.
+* No Registro de atividades, a aba "Arquivos gerados": o que o sistema produziu (relatório salvo, versões anteriores, PDFs e Words baixados), com data, paciente, hipóteses marcadas e versão do gerador, para baixar em PDF ou Word. "Original" é o mesmo arquivo que foi entregue; "Reconvertido" é feito na hora a partir do conteúdo guardado e pode ter diferenças. Só vale para o que for gerado a partir desta versão; laudos antigos aparecem como "Versão atual salva". O que for editado no Word depois de baixado não aparece.
+* Esses arquivos ocupam espaço no servidor (cada documento tem alguns MB) e não são apagados sozinhos: saem quando o paciente é excluído de vez. A atualização cria uma tabela nova no banco (a migration roda sozinha).
+
 ## 2026-11-24
 
 ### Corrigido

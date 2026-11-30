@@ -36,7 +36,7 @@ próprios pacientes.
 * Relatório final no padrão da Mayra, com capa, tabelas, gráficos e assinatura, em PDF e em Word editável.
 * Modelos de protocolo próprios, cadastrados em Configurações.
 * Capa personalizável, registro profissional e credenciais da assinatura.
-* Histórico do paciente e registro de atividades (quem mudou o quê).
+* Histórico do paciente e registro de atividades: quem mudou o quê e os arquivos que o sistema gerou, para baixar em PDF ou Word.
 * Formulários preenchidos pelos responsáveis (registro, validação).
 * Configuração da IA por psicóloga (provedor, modelo, chave guardada criptografada).
 
@@ -188,7 +188,8 @@ Instalação inicial: [DEPLOY.md](DEPLOY.md).
 
 ## 10. Backup e restauração
 
-`./scripts/backup.sh` salva o banco e os arquivos (fotos, PDFs, capas) em `./backups`, mantendo os 14 últimos.
+`./scripts/backup.sh` salva o banco e os arquivos (fotos, PDFs, capas, arquivos gerados) em `./backups`, mantendo os 14 últimos.
+Com S3 configurado, os arquivos ficam no bucket e **não** entram nesse backup: ative a cópia/versionamento no provedor.
 Agende diariamente e copie para fora da VPS. Passo a passo da restauração: [docs/MANUTENCAO.md](docs/MANUTENCAO.md).
 
 ## 11. Segurança e LGPD

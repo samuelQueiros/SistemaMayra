@@ -62,6 +62,10 @@ docker compose exec -T app tar -C /app/backend -xzf - < backups/arquivos_<DATA>.
 docker compose restart app
 ```
 
+O backup leva a pasta `storage` inteira, inclusive `storage/gerados` (arquivos gerados), que cresce a cada
+documento e download: confira o espaço em disco, já que são guardadas 14 cópias. Com S3, os arquivos ficam no
+bucket e **não** entram no `backup.sh`.
+
 Teste a restauração pelo menos uma vez num ambiente de teste. Backups guardam dados de saúde: permissão 600,
 nunca em pasta pública.
 

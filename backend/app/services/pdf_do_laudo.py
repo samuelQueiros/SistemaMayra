@@ -38,12 +38,12 @@ def _chave_do_pdf_pronto(report, html: str) -> str:
     return f"{report.id}-{resumo}-{_VERSAO_DO_CONVERSOR}.pdf"
 
 
-def _pdf_do_html_pronto(report) -> tuple[str, bytes]:
+def _pdf_do_html_pronto(report) -> tuple[str, bytes, str]:
     html = report.generated_text or "<p>Laudo vazio.</p>"
     chave = _chave_do_pdf_pronto(report, html)
     storage = get_reports_storage()
     if report.pdf_path == chave and storage.exists(chave):
-        return chave, storage.read(chave)
+        return chave, storage.read(chave), html
     pdf_bytes = html_para_pdf(html)
     storage.save(chave, pdf_bytes)
     if report.pdf_path and report.pdf_path != chave:
@@ -51,16 +51,16 @@ def _pdf_do_html_pronto(report) -> tuple[str, bytes]:
             storage.delete(report.pdf_path)  # versão anterior do laudo
         except Exception:  # noqa: BLE001 - só limpeza; o PDF novo já está salvo
             pass
-    return chave, pdf_bytes
+    return chave, pdf_bytes, html
 
 
-def render_report_pdf(*, patient, template, report, psychologist=None) -> tuple[str, bytes]:
+def render_report_pdf(*, patient, template, report, psychologist=None) -> tuple[str, bytes, str]:
     """Gera o PDF do laudo (dados do paciente, tabela de pontuações,
     gráfico, classificação e texto revisado — SPEC.md seção 2/Prompt 4.2),
     incluindo as seções clínicas opcionais, fotos do paciente e assinatura
     profissional quando presentes (ver ENTREGAS.md — "PDF completo"), e
     salva via `services/storage` (disco local ou S3, conforme configurado),
-    devolvendo a chave de armazenamento do arquivo e o conteúdo do PDF."""
+    devolvendo a chave de armazenamento do arquivo, o conteúdo do PDF e o HTML que o gerou."""
 
     chave = f"{report.id}.pdf"
 
@@ -78,7 +78,7 @@ def render_report_pdf(*, patient, template, report, psychologist=None) -> tuple[
     # puxar arquivos do servidor (file://) nem URLs externas para dentro do PDF.
     pdf_bytes = HTML(string=html, url_fetcher=_buscador_somente_data_uri()).write_pdf()
     get_reports_storage().save(chave, pdf_bytes)
-    return chave, pdf_bytes
+    return chave, pdf_bytes, html
 
 
 def _eh_resultado_idade_equivalente(computed: dict) -> bool:

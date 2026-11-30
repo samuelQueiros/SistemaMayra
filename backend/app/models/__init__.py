@@ -4,6 +4,7 @@ migrations já aplicadas na VPS: não renomeie."""
 
 from app.models.ai_settings import AISettings
 from app.models.consolidated_report import ConsolidatedReport
+from app.models.generated_document import GeneratedDocument
 from app.models.guardian_form_submission import GuardianFormSubmission
 from app.models.patient import Patient
 from app.models.patient_attachment import PatientAttachment
@@ -24,4 +25,5 @@ __all__ = [
     "ReportChangeLog",
     "ConsolidatedReport",
     "GuardianFormSubmission",
+    "GeneratedDocument",
 ]

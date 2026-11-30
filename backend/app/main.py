@@ -16,6 +16,7 @@ from app.api import (
     anexos,
     auth,
     documents,
+    generated_documents,
     guardian_forms,
     laudo_ia,
     patients,
@@ -29,6 +30,7 @@ from app.api import (
 from app.core.config import settings
 from app.core.cabecalhos import registrar_cabecalhos_de_seguranca
 from app.core.errors import registrar_tratadores_de_erro
+from app.core.versao import VERSAO_GERADOR
 
 # Documentação interativa da API (/docs, /redoc, /openapi.json) só fora de
 # produção — em produção ela só ajudaria quem estiver sondando o sistema.
@@ -65,13 +67,14 @@ app.include_router(reports.router)
 app.include_router(ai_settings.router)
 app.include_router(stats.router)
 app.include_router(documents.router)
+app.include_router(generated_documents.router)
 app.include_router(guardian_forms.router)
 
 
 @app.get("/api/health")
 def health() -> dict[str, str]:
     """Verificação de saúde usada pelo HEALTHCHECK do Docker e pelo `scripts/atualizar.sh`."""
-    return {"status": "ok"}
+    return {"status": "ok", "versao_gerador": VERSAO_GERADOR}
 
 
 # Serve o build do frontend (frontend/dist) quando existir, no mesmo processo
