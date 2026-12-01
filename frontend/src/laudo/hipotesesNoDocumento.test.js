@@ -321,5 +321,5 @@ it('a detecção reconhece siglas e nomes por extenso e ignora o nome dos instru
 it('o documento leva a versão do gerador', async () => {
   w.aplicarDados({ nomePaciente: 'Paciente Teste' })
   const doc = await w.gerarDocumentoLaudoHTML()
-  expect(doc).toContain('<head><meta charset="utf-8"><meta name="versao-gerador" content="2026-11-30.3">')
+  expect(doc).toContain('<head><meta charset="utf-8"><meta name="versao-gerador" content="2026-11-30.4">')
 })

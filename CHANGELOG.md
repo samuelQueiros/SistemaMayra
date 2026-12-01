@@ -6,6 +6,7 @@ Resumo por data, em linguagem simples, montado a partir do git. Os detalhes est�
 ## 2026-11-30
 
 ### Corrigido
+* Menos espaço em branco: o gráfico que vem depois de uma tabela pode ir sozinho para a página seguinte, em vez de levar a tabela junto. As tabelas continuam inteiras e a ordem do relatório não muda. Vale também para os laudos já salvos. Versão do gerador: 2026-11-30.4.
 * Tabelas deixam de se partir entre páginas, no PDF e no Word: quando não cabe no resto da página, a tabela vai inteira para a seguinte, com o título. Vale também para os laudos já salvos, ao baixar de novo. A causa no PDF era o gráfico, que puxava a última linha da tabela para acompanhá-lo. Versão do gerador: 2026-11-30.3.
 * A legenda do gráfico de Funções Executivas usa as mesmas cores das barras (laranja e azul), no lugar de rosa e roxo. Versão do gerador: 2026-11-30.2.
 * A atualização na VPS (`atualizar.sh`) agora confere se o endereço público entrega a versão nova e avisa com erro quando não entrega. Antes dizia "Pronto" mesmo com o site antigo no ar.

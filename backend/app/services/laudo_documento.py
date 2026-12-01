@@ -121,10 +121,12 @@ _TROCAS = (
 )
 
 
-# Tabela não se parte entre páginas e leva o título junto. Laudos salvos antes da regra recebem o CSS na exportação.
+# Tabela não se parte entre páginas e leva o título junto; o gráfico depois dela pode ir sozinho para a página
+# seguinte (levar a tabela junto deixava páginas quase em branco). Laudos salvos antes recebem o CSS na exportação.
 _CSS_TABELA_INTEIRA = (
     "table.tabela{break-inside:avoid;page-break-inside:avoid}p.titulo-tabela{break-after:avoid;page-break-after:avoid}"
 )
+_CSS_GRAFICO_SOLTO = "table+.grafico{break-before:auto;page-break-before:auto}"
 
 
 def no_modelo_atual(html: str) -> str:
@@ -142,8 +144,12 @@ def no_modelo_atual(html: str) -> str:
         # Antes do bloco da assinatura (que abre com "Desde já…") quando ele existe.
         ancora = _BLOCO_ASSINATURA if _BLOCO_ASSINATURA in html else _ATENCIOSAMENTE
         html = html.replace(ancora, nota.group(0) + ancora, 1)
-    if "table.tabela{break-inside:avoid" not in html:
-        html = html.replace("</style>", _CSS_TABELA_INTEIRA + "</style>", 1)
+    for marca, regra in (
+        ("table.tabela{break-inside:avoid", _CSS_TABELA_INTEIRA),
+        ("table+.grafico{break-before:auto", _CSS_GRAFICO_SOLTO),
+    ):
+        if marca not in html:
+            html = html.replace("</style>", regra + "</style>", 1)
     return html
 
 
@@ -819,8 +825,7 @@ class _ConversorDocx:
 
     def _prender_ao_proximo(self, tabela) -> None:
         """Marca o último parágrafo da última célula da tabela para ficar
-        preso ao próximo bloco (ex.: tabela seguida do gráfico do mesmo
-        protocolo) — ao contrário de parágrafo→tabela, o vínculo
+        preso ao próximo bloco (ex.: tabela seguida da sua legenda) — ao contrário de parágrafo→tabela, o vínculo
         tabela→parágrafo seguinte via keep_with_next no fim da última célula
         é respeitado pelo Word."""
         ultima_linha = tabela.rows[-1]
@@ -887,14 +892,14 @@ class _ConversorDocx:
         elemento tudo que o HTML sempre gera em sequência e que não pode se
         separar entre páginas no .docx: título (h1/h2/h3) logo antes de uma
         tabela, ou gráfico logo antes de uma tabela, viram a primeira linha
-        dessa tabela; tabela logo antes de um gráfico/legenda, ou gráfico
+        dessa tabela; tabela logo antes de uma legenda, ou gráfico
         logo antes de uma legenda, ficam presos ao próximo parágrafo."""
         filhos = [f for f in container if isinstance(f.tag, str)]
         i = 0
         total = len(filhos)
 
         def prender_tabela_ao_que_vem_depois(tabela, depois) -> None:
-            if tabela is not None and depois is not None and ("grafico" in _classes(depois) or depois.tag == "p"):
+            if tabela is not None and depois is not None and depois.tag == "p":
                 self._prender_ao_proximo(tabela)
 
         while i < total:

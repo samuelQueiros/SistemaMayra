@@ -2809,6 +2809,7 @@ table.roxa td,table.roxa th{border:.75pt solid #b3a5e2}
 table.centro td{text-align:center}
 .grafico{text-align:center;margin:3mm 0 4mm;break-inside:avoid;page-break-inside:avoid;break-before:avoid;page-break-before:avoid}
 .grafico+p{break-before:avoid;page-break-before:avoid}
+table+.grafico{break-before:auto;page-break-before:auto}
 .grafico img,.graficos-lado img,.fotos img,.cab-foto img{display:inline-block;vertical-align:middle}
 .graficos-lado{text-align:center;margin:3mm 0 5mm;break-inside:avoid}
 .graficos-lado img{margin:0 2mm}
@@ -2953,7 +2954,7 @@ async function perfilProfissional(){
 
 // Subir quando o gerador mudar o que sai no relatório: o Histórico marca os documentos salvos com outra
 // versão. Mesmo valor em backend/app/core/versao.py.
-const VERSAO_GERADOR="2026-11-30.3";
+const VERSAO_GERADOR="2026-11-30.4";
 
 async function gerarDocumentoLaudoHTML(){
   atualizarInterpretacoes();

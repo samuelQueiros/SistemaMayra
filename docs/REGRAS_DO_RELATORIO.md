@@ -115,9 +115,9 @@ saiu do protocolo padrão (repetia um parágrafo). Modelos próprios e o relató
 ## Tabelas, gráficos e Word
 
 * Cada bloco gráfico segue o formato título → tabela → gráfico (ATA: gráfico → tabela; SNAP-IV: dois gráficos lado a lado).
-* **Tabela não se parte entre páginas** (regra da cliente), no PDF e no Word, e leva o título junto. Se não couber no resto da página, vai inteira para a seguinte; o espaço em branco que sobra é esperado, e o gráfico pode ficar na página depois da tabela. Só se parte a tabela maior que uma página (entre linhas, repetindo o cabeçalho). Coberto por `backend/tests/test_tabelas_sem_quebra.py`.
+* **Tabela não se parte entre páginas** (regra da cliente), no PDF e no Word, e leva o título junto. Se não couber no resto da página, vai inteira para a seguinte; o espaço em branco que sobra é esperado. Um gráfico depois da tabela **não** puxa a tabela junto: se não couber, vai sozinho para a página seguinte (decisão de 30/11/2026, para não deixar páginas quase em branco). Só se parte a tabela maior que uma página (entre linhas, repetindo o cabeçalho). Coberto por `backend/tests/test_tabelas_sem_quebra.py`.
   * PDF: `table.tabela{break-inside:avoid}` no CSS do formulário; laudos já salvos recebem a regra em `no_modelo_atual()`.
-  * Word: cada linha presa à seguinte; a tabela fica presa ao gráfico que vem depois (`_prender_ao_proximo` em `services/laudo_documento.py`).
+  * Word: cada linha presa à seguinte; a tabela fica presa ao parágrafo que vem depois (`_prender_ao_proximo` em `services/laudo_documento.py`), nunca ao gráfico.
 * Rótulos dos gráficos por extenso (`quebrarRotulo()`), nunca abreviados.
 * O Word só entende as classes CSS que o formulário gera (`cab-paciente`, `faixa`, `faixa-topico`, `caixa-cinza`, `tabela`, `grafico`, `fotos`, `quebra`…). Mudou o gerador, confira `_ConversorDocx`.
 * Teste que garante os gráficos no relatório, no PDF e no Word: `backend/tests/test_graficos_exportacao.py`, `frontend/src/laudo/graficosDoLaudo.test.js`.

@@ -19,9 +19,13 @@ from app.services.laudo_documento import html_para_docx, no_modelo_atual
 FORMULARIO = Path(__file__).parents[2] / "frontend" / "public" / "formulario-novo-paciente.html"
 CSS = re.search(r"const CSS_LAUDO = `(.*?)`;", FORMULARIO.read_text(encoding="utf-8"), re.S).group(1)
 # Como estava nos laudos salvos antes da regra.
-CSS_ANTIGO = CSS.replace("table.tabela{break-inside:avoid;page-break-inside:avoid}\n", "").replace(
-    "p.titulo-tabela{margin:5mm 0 1mm;font-size:10.5pt;break-after:avoid;page-break-after:avoid}",
-    "p.titulo-tabela{margin:5mm 0 1mm;font-size:10.5pt}",
+CSS_ANTIGO = (
+    CSS.replace("table.tabela{break-inside:avoid;page-break-inside:avoid}\n", "")
+    .replace("table+.grafico{break-before:auto;page-break-before:auto}\n", "")
+    .replace(
+        "p.titulo-tabela{margin:5mm 0 1mm;font-size:10.5pt;break-after:avoid;page-break-after:avoid}",
+        "p.titulo-tabela{margin:5mm 0 1mm;font-size:10.5pt}",
+    )
 )
 
 
@@ -77,6 +81,22 @@ def test_tabela_inteira_na_mesma_pagina_e_junto_do_titulo(linhas_antes, css):
         assert paginas[f"t-{nome}"] == paginas[nome], f"título de {nome} separado da tabela"
 
 
+@pytest.mark.parametrize("css", [CSS, CSS_ANTIGO], ids=["laudo-novo", "laudo-ja-salvo"])
+@pytest.mark.parametrize("linhas_antes", range(0, 44, 4))
+def test_grafico_depois_nao_empurra_a_tabela_para_outra_pagina(linhas_antes, css):
+    """Sem espaço para o gráfico, só ele vai para a página seguinte: levar a tabela junto deixava páginas
+    quase em branco."""
+    com_grafico = _documento(linhas_antes, css)
+    sem_grafico = re.sub(r'<div class="grafico">.*?</div>', "", com_grafico, count=1)
+    assert _paginas_de_cada_id(com_grafico)["habilidades"] == _paginas_de_cada_id(sem_grafico)["habilidades"]
+
+
+def test_word_nao_prende_a_tabela_ao_grafico_seguinte():
+    documento = Document(io.BytesIO(html_para_docx(_documento(0))))
+    for tabela in documento.tables:
+        assert not tabela.rows[-1].cells[-1].paragraphs[-1].paragraph_format.keep_with_next
+
+
 def test_tabela_maior_que_a_pagina_continua_sendo_gerada():
     """Não cabe em uma página: parte entre linhas e repete o cabeçalho, sem sumir conteúdo."""
     html = _documento(0).replace(_tabela("funcoes", 6, 7), _tabela("funcoes", 30, 4))
@@ -86,7 +106,7 @@ def test_tabela_maior_que_a_pagina_continua_sendo_gerada():
 def test_word_prende_todas_as_linhas_da_tabela():
     documento = Document(io.BytesIO(html_para_docx(_documento(0))))
     for tabela in documento.tables:
-        # Todas as linhas presas à seguinte; a última fica livre (ou presa ao gráfico).
+        # Todas as linhas presas à seguinte; a última fica livre.
         for linha in tabela.rows[:-1]:
             assert linha.cells[0].paragraphs[-1].paragraph_format.keep_with_next is True, linha.cells[0].text
     titulo = next(p for p in documento.paragraphs if p.text == "HABILIDADES MOTORAS")
