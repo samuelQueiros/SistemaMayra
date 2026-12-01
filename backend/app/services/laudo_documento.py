@@ -121,6 +121,12 @@ _TROCAS = (
 )
 
 
+# Tabela não se parte entre páginas e leva o título junto. Laudos salvos antes da regra recebem o CSS na exportação.
+_CSS_TABELA_INTEIRA = (
+    "table.tabela{break-inside:avoid;page-break-inside:avoid}p.titulo-tabela{break-after:avoid;page-break-after:avoid}"
+)
+
+
 def no_modelo_atual(html: str) -> str:
     """Adapta o HTML de laudos gerados antes das últimas mudanças ao modelo atual (blocos removidos, textos
     e cores trocados, nota perto da assinatura), para PDF e Word saírem iguais aos laudos novos."""
@@ -136,6 +142,8 @@ def no_modelo_atual(html: str) -> str:
         # Antes do bloco da assinatura (que abre com "Desde já…") quando ele existe.
         ancora = _BLOCO_ASSINATURA if _BLOCO_ASSINATURA in html else _ATENCIOSAMENTE
         html = html.replace(ancora, nota.group(0) + ancora, 1)
+    if "table.tabela{break-inside:avoid" not in html:
+        html = html.replace("</style>", _CSS_TABELA_INTEIRA + "</style>", 1)
     return html
 
 
@@ -524,7 +532,7 @@ class _ConversorDocx:
         alinhamento = next((_ALINHAMENTOS[c] for c in classes if c in _ALINHAMENTOS), None)
         recuo = "recuo" in classes
         paragrafo = self._novo_paragrafo(container, recuo=recuo, alinhamento=alinhamento)
-        if "junto" in classes:
+        if classes & {"junto", "titulo-tabela"}:
             paragrafo.paragraph_format.keep_with_next = True
         if "compacto" in classes:
             paragrafo.paragraph_format.space_after = Pt(0)
@@ -801,6 +809,10 @@ class _ConversorDocx:
                     p.paragraph_format.keep_with_next = True
                 self._inline(p, celula_html, formato)
                 coluna += span
+        # Tabela inteira na mesma página: cada linha fica presa à seguinte.
+        for linha in tabela.rows[:-1]:
+            for celula in linha.cells:
+                celula.paragraphs[-1].paragraph_format.keep_with_next = True
         espaco = self.doc.add_paragraph()
         espaco.paragraph_format.space_after = Pt(4)
         return tabela

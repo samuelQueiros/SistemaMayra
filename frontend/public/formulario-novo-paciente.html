@@ -2796,6 +2796,7 @@ ul.checks li{padding-left:6mm}
 ul.checks li:before{content:"✔";position:absolute;left:0}
 table{border-collapse:collapse;width:100%;margin:0 0 5mm}
 tr{break-inside:avoid;page-break-inside:avoid}
+table.tabela{break-inside:avoid;page-break-inside:avoid}
 table.tabela td,table.tabela th{padding:1.2mm 1.6mm;vertical-align:middle;line-height:1.2}
 table.tabela th{font-weight:bold;text-align:center}
 table.dupla{border:2.5px double #000}
@@ -2833,7 +2834,7 @@ h3.area{text-align:center;font-size:10.5pt;margin:6mm 0 3mm}
 /* Títulos de seção (ANAMNESE INICIAL, HISTÓRICO…) no modelo são só negrito
    preto, sem destaque nem sublinhado — mark.cinza nesse lugar vira texto liso. */
 h3>mark.cinza{background:none}
-p.titulo-tabela{margin:5mm 0 1mm;font-size:10.5pt}
+p.titulo-tabela{margin:5mm 0 1mm;font-size:10.5pt;break-after:avoid;page-break-after:avoid}
 .bloco-assinatura{break-inside:avoid;page-break-inside:avoid}
 thead{display:table-header-group}
 td.sem-quebra{white-space:nowrap}
@@ -2952,7 +2953,7 @@ async function perfilProfissional(){
 
 // Subir quando o gerador mudar o que sai no relatório: o Histórico marca os documentos salvos com outra
 // versão. Mesmo valor em backend/app/core/versao.py.
-const VERSAO_GERADOR="2026-11-30.2";
+const VERSAO_GERADOR="2026-11-30.3";
 
 async function gerarDocumentoLaudoHTML(){
   atualizarInterpretacoes();

@@ -83,5 +83,5 @@ def test_titulo_e_cabecalho_das_colunas_ficam_presos_a_tabela():
     titulo, cabecalho, dados = quadro.rows[0], quadro.rows[1], quadro.rows[2]
     assert titulo.cells[0].paragraphs[0].paragraph_format.keep_with_next is True
     assert all(c.paragraphs[0].paragraph_format.keep_with_next is True for c in cabecalho.cells)
-    # a linha de dados não prende a tabela inteira à próxima página
+    # a última linha não leva junto o que vem depois do quadro
     assert not dados.cells[0].paragraphs[0].paragraph_format.keep_with_next
