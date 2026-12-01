@@ -116,6 +116,19 @@ describe('gráficos do relatório (protocolo padrão)', () => {
     graficoLogoAposTabela(r.doc, 'Aplicação das Funções Executivas')
   }, 60000)
 
+  it('a legenda escrita das Funções Executivas usa as mesmas cores das barras', async () => {
+    const { w } = await abrirFormulario()
+    const configs = []
+    const original = w.graficoPNG
+    w.graficoPNG = (config, ...resto) => { configs.push(config); return original(config, ...resto) }
+    w.aplicarDados(pacienteFicticio('2018-05-10'))
+    const doc = new w.DOMParser().parseFromString(await w.gerarDocumentoLaudoHTML(), 'text/html')
+    const barras = configs.find(c => c.options.plugins.title?.text === 'Distribuição dos Déficits nas Funções Executivas').data.datasets
+    const cor = rotulo => [...doc.querySelectorAll('span')].find(s => s.textContent === rotulo).getAttribute('style')
+    expect(cor('Indicadores de dificuldade observados')).toBe(`color:${barras[0].backgroundColor}`)
+    expect(cor('Indicadores de desempenho funcional observado')).toBe(`color:${barras[1].backgroundColor}`)
+  }, 60000)
+
   it('menor de 6 anos: SNAP-IV só entra se a regra de idade permitir', async () => {
     const r = await gerarRelatorio(pacienteFicticio('2021-03-01'))
     await conferirGraficos(r, esperados(r.w))

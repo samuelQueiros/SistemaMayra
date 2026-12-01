@@ -30,7 +30,7 @@ services:
       retries: 10
 
   app:
-    image: "${APP_IMAGE:-ghcr.io/samuelqueiros/psicologa:latest}"
+    image: "${APP_IMAGE:-ghcr.io/samuelqueiros/sistemamayra:latest}"
     restart: unless-stopped
     environment:
       ENV: production

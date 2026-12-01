@@ -2952,7 +2952,7 @@ async function perfilProfissional(){
 
 // Subir quando o gerador mudar o que sai no relatório: o Histórico marca os documentos salvos com outra
 // versão. Mesmo valor em backend/app/core/versao.py.
-const VERSAO_GERADOR="2026-11-30";
+const VERSAO_GERADOR="2026-11-30.2";
 
 async function gerarDocumentoLaudoHTML(){
   atualizarInterpretacoes();
@@ -3092,7 +3092,7 @@ async function gerarDocumentoLaudoHTML(){
   }
   if(imgFE){
     partes.push('<div class="grafico"><img src="'+imgFE+'" data-mm="160" style="width:160mm"></div>');
-    partes.push('<p class="compacto"><span style="color:#c8443f">✚</span> Legenda:</p><p class="compacto" style="padding-left:6mm"><span style="color:#c9548b"><strong>Indicadores de dificuldade observados</strong></span></p><p style="padding-left:6mm"><span style="color:#5c4b92"><strong>Indicadores de desempenho funcional observado</strong></span></p>');
+    partes.push('<p class="compacto"><span style="color:#c8443f">✚</span> Legenda:</p><p class="compacto" style="padding-left:6mm"><span style="color:'+PALETA_LAUDO.dificuldade+'"><strong>Indicadores de dificuldade observados</strong></span></p><p style="padding-left:6mm"><span style="color:'+PALETA_LAUDO.desempenho+'"><strong>Indicadores de desempenho funcional observado</strong></span></p>');
   }
 
   /* Portage: texto, interpretação e o gráfico de idade de desenvolvimento */

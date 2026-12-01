@@ -103,10 +103,20 @@ Teste a restauração pelo menos uma vez (seção 6).
 
 ```bash
 cd /opt/psicologa
-./scripts/atualizar.sh   # backup → git pull → rebuild → confere a saúde do app
+./scripts/atualizar.sh   # backup → git pull → rebuild → confere a saúde e a versão
 ```
 
 As migrations do banco rodam sozinhas no start do container.
+
+No fim o script mostra o commit baixado e a versão do gerador de relatórios, e
+consulta `https://$DOMAIN/api/health`. Se o endereço público ainda entregar a
+versão antiga, ele termina com **ERRO** e lista os containers em execução: o
+domínio está sendo servido por outra instalação (outra pasta, ou uma stack do
+Portainer, seção 9).
+
+O próprio script é atualizado pelo `git pull`, mas a execução em andamento
+continua com o conteúdo antigo. Quando a atualização mudar o `atualizar.sh`,
+rode `git pull --ff-only` antes.
 
 ## 6. Restaurar um backup
 
@@ -169,5 +179,8 @@ publicada no GHCR pelo GitHub Actions) com as variáveis de
 `portainer.env.example`. Mesmas regras: `ENV=production`, `JWT_SECRET`
 forte (`openssl rand -hex 32`), `ALLOW_REGISTRATION=false`, e os backups da
 seção 4 (troque `docker compose exec` por `docker exec <container>`).
+Para atualizar uma stack: confira se `APP_IMAGE` é
+`ghcr.io/samuelqueiros/sistemamayra:latest` (o nome antigo, `psicologa`, não
+recebe mais versões) e use **Pull and redeploy**.
 Deixe o pacote do GHCR **privado** (dados de saúde: a imagem não contém
 dados, mas não há motivo para ser pública).

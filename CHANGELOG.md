@@ -6,6 +6,9 @@ Resumo por data, em linguagem simples, montado a partir do git. Os detalhes est�
 ## 2026-11-30
 
 ### Corrigido
+* A legenda do gráfico de Funções Executivas usa as mesmas cores das barras (laranja e azul), no lugar de rosa e roxo. Versão do gerador: 2026-11-30.2.
+* A atualização na VPS (`atualizar.sh`) agora confere se o endereço público entrega a versão nova e avisa com erro quando não entrega. Antes dizia "Pronto" mesmo com o site antigo no ar.
+* A stack do Portainer apontava para o nome antigo da imagem (`psicologa`), que não recebe versões novas; agora aponta para `sistemamayra`.
 * O relatório só fala das hipóteses marcadas. Sem TEA marcado, CARS, ATA e M-CHAT continuam com a pontuação, mas em texto neutro (o nome oficial em inglês permanece). O mesmo vale para o SNAP-IV sem TDAH e para o Protocolo TOD sem TOD. Sem a hipótese e sem o protocolo respondido, o TOD não aparece. Com a hipótese marcada, os textos são os de antes. Os textos neutros aguardam revisão da Mayra.
 * Textos de TDAH só citam TOD e TPAC quando eles também estão marcados. As linhas automáticas dos quadros só citam TEA e TDAH quando marcados.
 * Ao reabrir um laudo antigo, os textos automáticos que não foram editados são trocados.

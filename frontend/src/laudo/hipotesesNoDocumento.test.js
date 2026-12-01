@@ -121,6 +121,27 @@ describe.each(IDADES)('%s', (_idade, nascimento) => {
   })
 })
 
+// Combinação de um teste da cliente em 30/11/2026: nenhuma hipótese é TEA, TDAH ou TPAC.
+it('DI, linguagem, escrita, discalculia e TOD: não cita TEA, TDAH nem TPAC', async () => {
+  preencherTodasAsEscalas('2019-11-20', {
+    hip_di: true, hip_di_6a00_2: true,
+    hip_linguagem: true, hip_linguagem_6a01_22: true, hip_linguagem_6a01_z: true,
+    hip_ta: true, hip_ta_6a03_1: true, hip_ta_6a03_2: true,
+    hip_tod: true,
+  })
+  const conferir = (doc) => {
+    expect(citados(doc).filter((c) => ['TEA', 'TDAH', 'TPAC'].includes(c))
+      .map((c) => `${c}: …${trecho(doc, c)}…`)).toEqual([])
+    expect(doc).toContain('Deficiência intelectual grave')
+    expect(doc).toContain('Transtorno Opositor Desafiador – TOD')
+    expect(doc).toContain('CID-11 6C90 / CID-10 F91.3')
+  }
+  conferir(await w.gerarDocumentoLaudoHTML())
+  w.gerarQuadroPeloEstudoCaso()
+  conferir(await w.gerarDocumentoLaudoHTML())
+  expect(w.diagnosticosNaoMarcadosNosCampos()).toEqual([])
+})
+
 it('sem TEA, CARS, ATA e M-CHAT continuam no relatório com a pontuação, em texto neutro', async () => {
   preencherTodasAsEscalas('2024-11-02', { hip_tdah: true })
   const doc = await w.gerarDocumentoLaudoHTML()
@@ -300,5 +321,5 @@ it('a detecção reconhece siglas e nomes por extenso e ignora o nome dos instru
 it('o documento leva a versão do gerador', async () => {
   w.aplicarDados({ nomePaciente: 'Paciente Teste' })
   const doc = await w.gerarDocumentoLaudoHTML()
-  expect(doc).toContain('<head><meta charset="utf-8"><meta name="versao-gerador" content="2026-11-30">')
+  expect(doc).toContain('<head><meta charset="utf-8"><meta name="versao-gerador" content="2026-11-30.2">')
 })
